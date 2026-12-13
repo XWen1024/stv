@@ -1,1 +1,1 @@
-export { site, passthroughAssetExtensions, blogBasePath, postsBasePath, talksBasePath, talkToolPaths, talkConsolePath, talkRemotePath } from './site';
+export { site, passthroughAssetExtensions, blogBasePath, postsBasePath, talksBasePath, talkEditionPath, talkOgPath, talkToolPaths, talkConsolePath, talkRemotePath } from './site';

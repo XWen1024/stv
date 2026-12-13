@@ -39,6 +39,16 @@ export const postsBasePath = '/posts';
 export const talksBasePath = '/talks';
 
 /**
+ * Where one edition of a talk's deck is served: the default language at
+ * `/talks/<slug>/`, each translation under `/talks/<slug>/<locale>/`.
+ */
+export const talkEditionPath = (slug: string, edition: string, defaultEdition: string) =>
+  `${talksBasePath}/${slug}/${edition === defaultEdition ? '' : `${edition}/`}`;
+
+/** A talk's Open Graph card inside a blog locale, the edition's language: `/blog[/<locale>]/og/talks/<slug>.jpg`. */
+export const talkOgPath = (slug: string) => `/og/talks/${slug}.jpg`;
+
+/**
  * Paths under `/talks/` that are pages of this site, not decks: the console a
  * deck opens on Esc, the phone remote, and the deck-side scripts. A talk slug
  * may not take one of them.

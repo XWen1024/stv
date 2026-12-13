@@ -82,6 +82,7 @@ export const ja: Record<MessageKey, string> = {
   'topic.self-hosting': 'セルフホストとネットワーク',
   'topic.travel': '旅と街',
   'topic.web-infra': 'Web とインフラ',
+  'talk.summary': '{event} · {date}',
   'talkConsole.title': 'スライド一覧',
   'talkConsole.slides': 'すべてのスライド',
   'talkConsole.slide': 'スライド {n}：{title}',

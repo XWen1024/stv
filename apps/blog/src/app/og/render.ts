@@ -14,9 +14,10 @@ import background from './assets/background.jpg?inline';
  *
  * A post is its cover, edge to edge. The title and signature sit at the
  * lower left on a dark scrim, so the picture stays the card and the type
- * still reads on a light cover. Site and page cards have no cover: they use
- * the light scheme over a veiled photo, because link previews are shown on
- * surfaces the site does not control.
+ * still reads on a light cover. Site, page and talk cards have no cover: they
+ * use the light scheme over a veiled photo, because link previews are shown
+ * on surfaces the site does not control. A talk's card is a page card with
+ * the event and date under the title.
  */
 const { width: WIDTH, height: HEIGHT } = OG_IMAGE_SIZE;
 const MARGIN_X = 64;
@@ -44,7 +45,10 @@ const fill = (name: string, scheme: Scheme = 'light') => {
 const titleSizes = {
   post: { sizes: [52, 46, 40, 36], lines: 2 },
   page: { sizes: [104, 88, 76, 64], lines: 2 },
+  /** Talk titles run long; the summary line takes the room of a smaller size. */
+  talk: { sizes: [84, 72, 62, 54], lines: 3 },
 };
+const TALK_SUMMARY_SIZE = 30;
 
 /** One line when a readable size allows it, so a short title does not break mid-word. */
 function postTitleFit(text: string, width: number): TextFit {
@@ -104,8 +108,31 @@ function signatureImage(height: number): Node {
   return { type: 'img', key: null, props: { src, width, height, style: { width, height } } };
 }
 
+/** The event and date under a talk's title, in the interface face. */
+function summary(text: string, fonts: LoadedFonts): Node {
+  return div(
+    {
+      display: 'block',
+      fontFamily: fonts.family.label,
+      fontSize: TALK_SUMMARY_SIZE,
+      lineHeight: 1.3,
+      color: paint('muted-foreground'),
+    },
+    text,
+  );
+}
+
 function textLayer(card: Card, fonts: LoadedFonts): Node[] {
   if (card.kind === 'site') return [];
+  if (card.kind === 'talk') {
+    const width = WIDTH - 2 * MARGIN_X - 120;
+    return [
+      div({ position: 'absolute', left: MARGIN_X, top: 0, height: HEIGHT, flexDirection: 'column', justifyContent: 'center', gap: 28 }, [
+        title(card.title, fitText(card.title, width, titleSizes.talk), card, fonts, width),
+        summary(card.summary, fonts),
+      ]),
+    ];
+  }
   if (card.kind === 'page') {
     const width = WIDTH - 2 * MARGIN_X - 120;
     return [
@@ -197,6 +224,8 @@ function cardText(card: Card): Parameters<typeof loadFonts>[0] {
       return { display: card.title };
     case 'post':
       return { display: card.title };
+    case 'talk':
+      return { display: card.title, label: card.summary };
   }
 }
 

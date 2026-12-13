@@ -114,7 +114,17 @@ test('each talk deck is served whole at /talks/<slug>/ and the homepage links to
     for (const file of await readdir(slides, { recursive: true, withFileTypes: true })) {
       if (!file.isFile() || file.name === '.DS_Store') continue;
       const path = relative(fileURLToPath(slides), join(file.parentPath, file.name));
-      assert.deepEqual(await readFile(new URL(`talks/${talk.name}/${path}`, dist)), await readFile(new URL(path, slides)), path);
+      const built = await readFile(new URL(`talks/${talk.name}/${path}`, dist));
+      const source = await readFile(new URL(path, slides));
+      if (/^(?:[a-z]{2}\/)?index\.html$/.test(path)) {
+        // An edition's page gains its link-preview tags before </head> and is otherwise the deck's own.
+        const [page, deck] = [built.toString(), source.toString()];
+        const end = deck.indexOf('</head>');
+        assert.ok(page.startsWith(deck.slice(0, end)) && page.endsWith(deck.slice(end)), path);
+        assert.match(page.slice(end, page.length - deck.length + end), /^(?:<(?:meta|link) [^>]*>\n)+$/, path);
+      } else {
+        assert.deepEqual(built, source, path);
+      }
     }
     assert.ok(home.includes(`href="/talks/${talk.name}/`), talk.name);
     decks += 1;
@@ -142,6 +152,22 @@ test('muShenzhen publishes Chinese and English editions with matching slide anch
     const home = await output(`${page}index.html`);
     assert.ok(home.includes(`href="/${path}${edition}" hrefLang="${lang}"`));
   }
+  for (const [page, url, image, locale, title] of [
+    [chinese, path, 'blog/og/talks/mushenzhen-aaif-2026.jpg', 'zh_CN', 'PowerContext：多 Coding Agent 共享上下文实践'],
+    [english, `${path}en/`, 'blog/en/og/talks/mushenzhen-aaif-2026.jpg', 'en_US', 'PowerContext: Sharing Context Across Coding Agents'],
+  ]) {
+    const meta = (property) => page.match(new RegExp(`<meta property="${property}" content="([^"]*)">`))?.[1];
+    assert.equal(meta('og:url'), `https://stv.pm/${url}`);
+    assert.equal(meta('og:title'), title);
+    assert.equal(meta('og:locale'), locale);
+    assert.equal(meta('og:image'), `https://stv.pm/${image}`);
+    assert.match(meta('og:description'), /^muShenzhen × AAIF · /);
+    assert.ok(page.includes(`<link rel="canonical" href="https://stv.pm/${url}">`));
+    assert.ok(page.includes('<meta name="twitter:card" content="summary_large_image">'));
+    const card = await readFile(new URL(image, dist));
+    assert.deepEqual([...card.subarray(0, 3)], [0xff, 0xd8, 0xff]);
+  }
+  await assert.rejects(readFile(new URL('blog/ja/og/talks/mushenzhen-aaif-2026.jpg', dist)));
   const redirects = await output('_redirects');
   assert.match(redirects, /^\/opengraph-image \/opengraph-image\.png 301$/m);
   assert.match(redirects, /^\/talks\/mushenzhen-aaif-2026\/grok https:\/\/cursor\.com\/grok-bot\/link\/v1\/prompt\?text=\S+ 302$/m);

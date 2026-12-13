@@ -82,6 +82,7 @@ export const en: Record<MessageKey, string> = {
   'topic.self-hosting': 'Self-hosting',
   'topic.travel': 'Travel & Cities',
   'topic.web-infra': 'Web & Infra',
+  'talk.summary': '{event} · {date}',
   'talkConsole.title': 'Slide overview',
   'talkConsole.slides': 'All slides',
   'talkConsole.slide': 'Slide {n}: {title}',

@@ -80,6 +80,7 @@ export const zh = {
   'topic.self-hosting': '自托管与网络',
   'topic.travel': '旅行与城市',
   'topic.web-infra': 'Web 与基础设施',
+  'talk.summary': '{event} · {date}',
   'talkConsole.title': '幻灯片总览',
   'talkConsole.slides': '全部页面',
   'talkConsole.slide': '第 {n} 页：{title}',

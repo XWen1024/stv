@@ -6,7 +6,7 @@ import { getTalks } from '@entities/talk';
 import { LocaleOptions } from '@features/switch-locale';
 import { ThemeScript, ThemeToggle } from '@features/switch-theme';
 import { SiteFooter } from '@widgets/site-footer';
-import { site, talksBasePath } from '@shared/config';
+import { site, talkEditionPath } from '@shared/config';
 import { localizePath } from '@shared/i18n';
 import { MenuPopover } from '@shared/ui';
 import { DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath, OWNER_AVATAR } from '@stv/home';
@@ -32,9 +32,8 @@ const posts = (await getPosts()).slice(0, POST_LIMIT).map(({ id, data }) => ({
 }));
 const talks = (await getTalks()).map(({ id, data }) => {
   const lang = data.translations.includes(locale) ? locale : data.lang;
-  const root = `${talksBasePath}/${id}/`;
   return {
-    href: lang === data.lang ? root : `${root}${lang}/`,
+    href: talkEditionPath(id, lang, data.lang),
     title: data.title,
     event: data.event,
     givenAt: data.date.toISOString(),
