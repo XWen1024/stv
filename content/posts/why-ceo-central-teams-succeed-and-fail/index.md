@@ -9,7 +9,7 @@ summary:
   ja: "オープンソースAIプラットフォームのスタートアップと大手テックでの経験から振り返る。初期に現場出身の創業者が断行するCEO-centralは調整コストを劇的に減らすが、事業が複雑化した後期や現場感覚のない優柔不断なリーダーのもとでは逆にボトルネックとなり、成長期には移行が不可欠になる。"
 date: 2026-09-09
 tags: [Essay]
-topics: [ai-market, career]
+topics: [career, industry]
 icon: 🧭
 cover: ./cover.png
 lang: zh

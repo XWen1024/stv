@@ -9,7 +9,7 @@ summary:
   ja: "個人的な体験と好みだけで選んだ2022年ランキング。ベストスマホ（iPhone 13 mini）、ウェアラブル（Mi Band 6 NFC）、PC周辺機器（冷却台）、スマート家電（Xiaomiロボット掃除機）、アニメ（リコリス・リコイル）、ゲーム（Stray）、数理ツール（SPSSPRO）、SNS（Mastodon）、発明（NovelAIとChatGPT）、そして最大の後悔（Switch OLED）やワースト作品まで。"
 date: 2025-01-15
 tags: [Review]
-topics: [culture, gadgets]
+topics: [gadgets, essays]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

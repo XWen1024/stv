@@ -9,7 +9,7 @@ summary:
   ja: "AIがコードをありふれたものにした今、「オープンソース・無料」は差別化にならない。何に対価をもらい、どう大手に立ち向かうか——本物の需要を見極めて本番へ届け、事業成果に責任を持ち、すべてのデリバリーをフライホイールと堀に変える戦略。"
 date: 2026-11-18
 tags: [AI, Essay]
-topics: [ai-product, ai-market]
+topics: [product, business]
 cover: ./cover.png
 lang: zh
 detailsAltered: true

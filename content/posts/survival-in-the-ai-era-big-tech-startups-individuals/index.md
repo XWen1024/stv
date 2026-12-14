@@ -9,7 +9,7 @@ summary:
   ja: "AI業界は投資家が文句を言いながらも資金を引かない戦時補助金経済のようだ。業界は熱いのに個人は冷えている。大手にいるなら何と交換しているかを見極め、スタートアップなら方向と立ち位置を見る。個人は制御できる部分を固め、組織の外で積み上げ、テーブルに居続けること。"
 date: 2026-10-14
 tags: [Essay, AI 市场与组织]
-topics: [career, life]
+topics: [industry, business, career]
 cover: ./cover.png
 lang: zh
 detailsAltered: true

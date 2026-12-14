@@ -9,7 +9,7 @@ summary:
   ja: "24歳のロシア人青年Markは船長への道を離れ、深圳の2人だけの会社でゼロから電動バイクブランドを立ち上げている。ココナッツチキン鍋を囲みながら戦争、ビザ、AI、働き方を語り合い、評価と等級に消耗していた大手での安定を見つめ直した夜。"
 date: 2026-10-25
 tags: [Essay, 职业, 反思, 跨境, AI]
-topics: [life]
+topics: [essays]
 cover: ./cover.png
 lang: zh
 detailsAltered: true

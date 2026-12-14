@@ -9,7 +9,7 @@ summary:
   ja: "データセット構築、環境設定、学習から推論まで、広東語版Qwen-7Bをゼロからファインチューニングした実践記録と、データの多様性が上限を決める理由。"
 date: 2024-05-05
 tags: [LLM]
-topics: [models]
+topics: [coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

@@ -9,7 +9,7 @@ summary:
   ja: "非技術的な視点からMidjourneyとStable Diffusionの使い心地を紹介。手軽なMJとローカル・クラウドGPUで動かせるSDの料金や手順、プロンプト学習の大切さと参考リソース。"
 date: 2023-05-08
 tags: [AI]
-topics: [ai-tools]
+topics: [tools]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

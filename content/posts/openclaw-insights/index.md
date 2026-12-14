@@ -9,7 +9,7 @@ summary:
   ja: "日々の実運用とソースコードの読解からOpenClawの設計判断を紐解く。重いプロトコルではなく4つの基本ツールとMarkdownスキルを選んだ理由、ファイルベースの記憶と定期ハートビートが支える常駐体験、そしてコード生成コストがゼロに近づく中でのOSSへの信頼の試練。"
 date: 2026-03-01
 tags: [AI, Coding]
-topics: [agent-engineering]
+topics: [agent, coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

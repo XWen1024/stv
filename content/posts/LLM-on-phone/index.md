@@ -9,7 +9,7 @@ summary:
   ja: "使っていないAndroid端末でTermuxとOllamaを使いPhi-3を動かし、ngrokで外部公開するまでの実験記録と推論速度チューニングのメモ。"
 date: 2024-05-01
 tags: [LLM]
-topics: [models, dev-practice]
+topics: [coding, self-hosting]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

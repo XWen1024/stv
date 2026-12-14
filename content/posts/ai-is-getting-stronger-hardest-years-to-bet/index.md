@@ -9,7 +9,7 @@ summary:
   ja: "技術はすでに臨界点を越えたが、市場・組織・人の認識はまだ前の段階にある。3〜5年続きうるこの過渡期において、組織摩擦、キャリアの価格付け、バブルの崩壊と割安なチップがAI応用後半戦をどう形づくるかを考える。"
 date: 2026-09-15
 tags: [AI, Essay]
-topics: [ai-market]
+topics: [industry, business]
 icon: ⏳
 cover: ./cover.png
 lang: zh

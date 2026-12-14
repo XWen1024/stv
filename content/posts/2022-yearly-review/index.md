@@ -9,7 +9,7 @@ summary:
   ja: "挑戦と失望が重なった一年。年初に買ったSwitch OLEDへの飽き、転科できなかった後悔、米利上げと暗号資産の冬による損失、短いネット恋愛、満たされなかった学業と学生会活動。年末、不透明な時代の中で未来を疑い始め、今この瞬間を生きることを選んだ記録。"
 date: 2022-12-26
 tags: [Essay]
-topics: [life]
+topics: [essays]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

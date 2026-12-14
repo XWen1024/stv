@@ -9,7 +9,7 @@ summary:
   ja: "百度雲CDNの各ノードの応答遅延を計測する小さなツール。ワンコマンドで各ノードに10回pingを打ち、平均値を出力する。"
 date: 2020-03-19
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops, tools]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

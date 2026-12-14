@@ -9,7 +9,7 @@ summary:
   ja: "CloudflareのDNSとPage Rulesを使った301恒久リダイレクトの設定手順。wwwからルートドメインへの転送、サイト全体のドメイン移行、反映されないときの確認ポイント。"
 date: 2022-09-24
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

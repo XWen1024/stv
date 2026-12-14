@@ -9,7 +9,7 @@ summary:
   ja: "Hackergame 2024 CTFの解法まとめ。複雑なコードはほとんど書かず、ツールの組み合わせ、検索力、ちょっとしたリバースの勘で解いた問題たちの記録。"
 date: 2024-11-09
 tags: [Coding]
-topics: [dev-practice, learning]
+topics: [coding, learning]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

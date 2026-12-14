@@ -9,7 +9,7 @@ summary:
   ja: "公開ベータ版Google Bardの文章作成・推論・事実確認の精度を検証。Baiduの文心一言よりは「使える」ものの、長年AIに投資してきたGoogleの製品としては未成熟でMicrosoftに後れを取っている印象。"
 date: 2023-08-21
 tags: [AI, LLM, Review]
-topics: [ai-product]
+topics: [product]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

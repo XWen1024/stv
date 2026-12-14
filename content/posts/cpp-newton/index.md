@@ -9,7 +9,7 @@ summary:
   ja: "数値解析のニュートン補間法をC++で再現。差分商表を作成し、各項を足し合わせて任意の点における補間多項式の値を求める。"
 date: 2022-09-23
 tags: [Math]
-topics: [math-modeling, dev-practice]
+topics: [math-modeling, coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

@@ -9,7 +9,7 @@ summary:
   ja: "制限解除系プロンプトのDANやロールプレイ、穴埋めネタ生成など、さまざまなプロンプトでChatGPTの応答や創造性を試してみた記録。"
 date: 2023-02-23
 tags: [LLM]
-topics: [ai-tools]
+topics: [tools]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

@@ -9,7 +9,7 @@ summary:
   ja: "以前実装したn次行列式の計算コードを応用し、C++でクラメルの公式を実装してn元連立一次方程式 x_i = D_i / D を解く。"
 date: 2022-10-05
 tags: [Math]
-topics: [math-modeling, dev-practice]
+topics: [math-modeling, coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

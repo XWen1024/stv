@@ -9,7 +9,7 @@ summary:
   ja: "iOSのショートカットアプリでログインURLを開き、キャンパスWi-Fi接続時のオートメーションに設定してDrcom認証を半自動化する方法。"
 date: 2022-09-28
 tags: []
-topics: [self-hosting]
+topics: [self-hosting, tools]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

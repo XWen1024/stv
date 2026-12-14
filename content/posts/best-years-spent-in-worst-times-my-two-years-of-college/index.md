@@ -9,7 +9,7 @@ summary:
   ja: "大学2年間を振り返り、既定の教育ルートへの疑問と機械分野への失望を綴る。学業や挫折の中でもオンラインの仲間やAIへの関心から成長を見つけ、自ら動かなければ大学生活は空虚だったと気づく記録。"
 date: 2023-06-29
 tags: [Essay]
-topics: [life]
+topics: [essays]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

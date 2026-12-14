@@ -9,7 +9,7 @@ summary:
   ja: "Cloudcone、DMIT、RackNerd、Vultr、Tencent/Alibaba Cloud国際版、三大クラウドまで、実際に契約してきた十数社のVPSを安定性・回線品質・コスパの観点で率直に評価。"
 date: 2023-01-11
 tags: [Review]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

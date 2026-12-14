@@ -9,7 +9,7 @@ summary:
   ja: "B2Bデリバリー、上司の急な方針転換、組織の穴埋めという3つの経験から見えた構造。ほとんどの努力のリターンは放っておけば他人のものになる。成果を自分の手元に残すには、所有権を持てる場所に力を注ぐ必要がある。"
 date: 2026-09-28
 tags: [职业与组织]
-topics: [career, ai-market]
+topics: [career, product]
 icon: 🧵
 cover: ./cover.png
 lang: zh

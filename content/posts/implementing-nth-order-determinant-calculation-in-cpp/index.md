@@ -9,7 +9,7 @@ summary:
   ja: "n次行列式の定義に従い、n桁のn進数ですべての順列を列挙し転倒数から符号を決定するC++実装と、途中で踏んだバグの記録。"
 date: 2022-10-01
 tags: [Math]
-topics: [math-modeling, dev-practice]
+topics: [math-modeling, coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

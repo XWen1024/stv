@@ -36,7 +36,7 @@ test('blog pages, alternate languages, search, OG and giscus point to the new UR
     ['blog/en/', 'en'],
     ['blog/ja/', 'ja'],
   ]) {
-    for (const path of ['', 'archive/', 'about/', 'projects/', 'friends/', 'topics/ai-product/']) {
+    for (const path of ['', 'archive/', 'about/', 'projects/', 'friends/', 'topics/product/']) {
       const html = await output(`${prefix}${path}index.html`);
       assert.ok(html.includes(`<html lang="${lang}"`));
       assert.ok(html.includes(`rel="canonical" href="https://stv.pm/${prefix}${path}"`));

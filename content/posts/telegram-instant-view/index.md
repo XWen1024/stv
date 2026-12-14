@@ -9,7 +9,7 @@ summary:
   ja: "個人ブログをTelegram Instant Viewに対応させる全手順。ページ解析テンプレートの作成、レイアウト調整、公式審査への提出まで。"
 date: 2023-08-07
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

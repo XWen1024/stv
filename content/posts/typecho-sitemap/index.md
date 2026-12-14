@@ -9,7 +9,7 @@ summary:
   ja: "typecho-sitemapプラグインの導入とリライトルール設定によるsitemap.xml自動生成の手順に加え、404・500・白画面エラーの解決方法をまとめる。"
 date: 2022-09-15
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

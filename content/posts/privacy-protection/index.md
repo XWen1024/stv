@@ -9,7 +9,7 @@ summary:
   ja: "ビッグデータ時代に個人のプライバシーを守る基本習慣を、個人情報（匿名性・アカウント分離・パスワード）、ハードウェア（サンドボックス・端末選び・清掃）、ネットワーク（プロキシ・HTTPS）の3層で整理。"
 date: 2022-10-11
 tags: [Essay]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

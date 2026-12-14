@@ -9,7 +9,7 @@ summary:
   ja: "AIの進歩が人とコンピュータのやり取りをどう変えるか、そして独占やプライバシーのリスクにも触れつつ、ChatGPT、Notion AI、New Bing、Phindなど学習と仕事の効率を上げる実用ツールを紹介。"
 date: 2023-02-27
 tags: [AI]
-topics: [ai-tools]
+topics: [tools]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

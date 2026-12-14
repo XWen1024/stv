@@ -9,7 +9,7 @@ summary:
   ja: "基盤モデルがアイデアや技能、受験教育で積み上げた知識の壁を平らにならす時代、信じてきた道が突然途絶えたとき、普通の人はどこに熱意と価値を見いだせばよいのか。成果を積み上げて安心感を得る惰性から抜け出し、健やかな身体、実体験から滲み出る節度と審美眼、そして気心の知れた信頼関係という、身体と歳月をかけてしか育たないものに立ち返る。"
 date: 2026-12-13
 tags: [Essay, AI]
-topics: [life, career, models]
+topics: [essays, career, industry]
 icon: 🌇
 cover: ./cover.png
 lang: zh

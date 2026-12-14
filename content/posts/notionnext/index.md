@@ -9,7 +9,7 @@ summary:
   ja: "Raspberry Pi上のTypechoからNotionへ執筆環境を移行し、NotionNextとCloudflare Pagesで独自ドメインの静的ブログを構築・公開するまでの手順。"
 date: 2024-11-04
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops, tools]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

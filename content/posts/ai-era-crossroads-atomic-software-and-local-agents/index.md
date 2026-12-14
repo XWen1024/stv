@@ -9,7 +9,7 @@ summary:
   ja: "わずかな実行環境と利用習慣の組み合わせが何千もの細かい要望を生み、ソフトウェアの焦点をぼやけさせてきた。軽量で高速なモデルが普及した今、個人の手元にエージェントがあることが新しい前提になる。開発者はエンドツーエンドを抱え込むのではなく、確かな技術選定と規約・部品を備えた原子的な標準パーツを届け、ユーザー自身が端末体験に責任を持つ時代へ。"
 date: 2026-11-09
 tags: [AI, Agent, 产品, 微调, 反思]
-topics: [ai-product, agent-engineering, dev-practice]
+topics: [product, agent, coding]
 icon: 🧭
 cover: ./cover.jpg
 lang: zh

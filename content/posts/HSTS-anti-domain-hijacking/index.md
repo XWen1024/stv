@@ -9,7 +9,7 @@ summary:
   ja: "CloudflareでHSTSを有効にしてブラウザからのHTTPS接続を強制し、ISPによるハイジャックを回避する方法と、hstspreload.orgへの登録手順を紹介。"
 date: 2023-10-04
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

@@ -9,7 +9,7 @@ summary:
   ja: "2024年下半期の3つの転機。杭州Adventure Xハッカソンでのダブル3位入賞、思い立って飛んだ東京でのDifyオフラインイベント、そして帰国後のDify入社を振り返る。"
 date: 2024-11-04
 tags: [Essay]
-topics: [life, career]
+topics: [essays, career]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

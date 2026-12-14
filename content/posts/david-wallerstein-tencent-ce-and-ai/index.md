@@ -9,7 +9,7 @@ summary:
   ja: "テンセント元CXOで現シニアマネジメントアドバイザーのDavid Wallerstein（DW）による社内共有の客観的整理。カリフォルニアや日本での原体験と独立コンサルタント時代、2000年前後に業界標準指標を離れてIMの価値と協業構造を再設計した経緯、約20年前に推進したCE理念と当事者意識の仕組み、さらにQ&A形式でAIハーネスやグローバルIP、若手キャリアへの展望を解説する。"
 date: 2026-12-09
 tags: [AI, 职业与组织]
-topics: [ai-market, ai-product, career]
+topics: [industry, product, business]
 icon: 🔭
 cover: ./cover.png
 lang: zh

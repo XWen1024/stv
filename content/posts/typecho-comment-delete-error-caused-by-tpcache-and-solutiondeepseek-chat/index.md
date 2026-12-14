@@ -9,7 +9,7 @@ summary:
   ja: "TpCache有効時にTypechoでコメント投稿するとdelete()エラーが出る問題。プラグインのdelete()メソッド冒頭でキャッシュドライバーを初期化することで解消できる。"
 date: 2022-10-02
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

@@ -9,7 +9,7 @@ summary:
   ja: "APIキーの取得からライブラリの導入、コード実装、パラメータ調整まで、PythonからOpenAIのChatGPT APIを呼び出す基本手順と活用シーンを紹介。"
 date: 2023-03-03
 tags: [LLM, AI]
-topics: [ai-tools, dev-practice]
+topics: [tools, coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

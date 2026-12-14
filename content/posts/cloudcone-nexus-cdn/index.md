@@ -9,7 +9,7 @@ summary:
   ja: "年額4.5ドル・月間5GBのCloudcone製CDNを検証。台湾の中華電信ノード経由の直結やWAF対応、各プランの価格、速度テスト結果、オリジン設定とデプロイ手順をまとめる。"
 date: 2023-06-24
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

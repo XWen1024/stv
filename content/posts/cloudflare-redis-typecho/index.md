@@ -9,7 +9,7 @@ summary:
   ja: "CloudflareのPage Rulesで管理画面以外をCDNキャッシュし、さらにTpCacheプラグインとRedisによるサーバー側キャッシュを組み合わせてTypechoの表示速度を改善する手順。"
 date: 2022-09-15
 tags: [Web]
-topics: [web-infra]
+topics: [web-ops]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

@@ -9,7 +9,7 @@ summary:
   ja: "Raft（旧Slock）の公式ブログは思想を明快に語る一方、実装には触れていない。raft-computer v1.0.15のソースを読み解くと、タスク引き受け、送信前バージョン検証、本文なし通知、安全な隙間の割り込み、プロンプトルールで秩序を保ち、さらにデーモンが配信確認・サーキットブレーカー・ローカル認証プロキシ・再開可能な移行・フィルタ付きテレメトリで常駐エージェントを支えていることが分かる。"
 date: 2026-08-07
 tags: [AI, Coding, LLM]
-topics: [agent-engineering]
+topics: [agent, coding]
 icon: 🛶
 cover: ./cover.jpg
 lang: zh

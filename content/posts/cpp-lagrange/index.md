@@ -9,7 +9,7 @@ summary:
   ja: "C++による3次ラグランジュ補間の実装例。各基底多項式の分子と分母を別々に求め、重み付き和として P(x) を算出する。"
 date: 2022-09-23
 tags: [Math]
-topics: [math-modeling, dev-practice]
+topics: [math-modeling, coding]
 cover: ./cover.jpg
 lang: zh
 detailsAltered: true

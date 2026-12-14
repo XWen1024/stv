@@ -9,7 +9,7 @@ Posts are CommonMark + GFM, with math and a few directives. The pipeline lives i
 title: { zh: 标题, en: Title, ja: タイトル }
 summary: { zh: 摘要, en: Summary, ja: 要約 }
 date: 2026-08-07
-topics: [agent-engineering, dev-practice]   # slugs from entities/topic
+topics: [agent, coding]   # slugs from entities/topic
 cover: ./cover.jpg                           # required, named cover.<ext>, next to index.md
 icon: 🛶                                     # optional
 lang: zh                                     # language of the body
