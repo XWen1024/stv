@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { LocaleScript } from '@features/switch-locale';
 import { token } from '@app/styles/tokens';
 
 interface Props {
@@ -19,6 +20,7 @@ const { lang, surface } = Astro.props;
     <meta name="theme-color" content={token('dark', 'background')} media="(prefers-color-scheme: dark)" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <slot name="head" />
+    <LocaleScript />
   </head>
   <body>
     <slot />

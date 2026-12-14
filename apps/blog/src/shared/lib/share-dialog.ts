@@ -1,25 +1,28 @@
-import { highlightUrl, quoteCardPath, type Anchor } from '@entities/highlight';
-
 /** How long "Link copied" stays before the button reads "Copy link" again. */
 const COPIED_FOR = 1800;
 
-export interface ShareContext {
-  postId: string;
-  /** The locale's blog base, `/blog` or `/blog/en`, which the card's words follow. */
-  localeBase: string;
+/** What the share dialog offers: a portrait card to save and a link to copy. */
+export interface Shareable {
+  /** Path of the card image. */
+  card: string;
+  /** The card's text alternative. */
+  alt: string;
+  /** File name the card is saved under. */
+  download: string;
+  /** The address the copy button puts on the clipboard. */
+  link: string;
 }
 
-export interface ShareDialog {
-  open(anchor: Anchor, quote: string): void;
+export interface ShareDialogController {
+  open(share: Shareable): void;
   destroy(): void;
 }
 
 /**
- * The share dialog: the passage's portrait card, drawn by the Worker, to
- * save, and a link to the passage to copy. The link opens the post with the
- * passage marked and previews as the passage's card.
+ * Drives a `ShareDialog` (`shared/ui`): shows the card, breathing while it
+ * loads, saves it, and copies the link.
  */
-export function createShareDialog(dialog: HTMLDialogElement, { postId, localeBase }: ShareContext): ShareDialog {
+export function createShareDialog(dialog: HTMLDialogElement): ShareDialogController {
   const controller = new AbortController();
   const { signal } = controller;
   const preview = dialog.querySelector<HTMLElement>('[data-share-preview]')!;
@@ -50,14 +53,13 @@ export function createShareDialog(dialog: HTMLDialogElement, { postId, localeBas
   dialog.addEventListener('click', (event) => event.target === dialog && dialog.close(), { signal });
 
   return {
-    open(anchor, quote) {
-      link = highlightUrl(new URL(location.pathname, location.origin).href, anchor);
-      const src = quoteCardPath(localeBase, 'story', postId, anchor);
+    open(share) {
+      link = share.link;
       setState('loading');
-      card.alt = quote;
-      card.src = src;
-      save.href = src;
-      save.download = `${postId}-${anchor.start.block}-${anchor.start.offset}.png`;
+      card.alt = share.alt;
+      card.src = share.card;
+      save.href = share.card;
+      save.download = share.download;
       copyLabel.textContent = labelCopy!;
       dialog.showModal();
       if (card.complete && card.naturalWidth) setState('ready');

@@ -4,4 +4,4 @@ Shared trilingual (`en`, `ja`, `zh`) locale definitions, metadata, and URL path 
 
 - Homepage routes: `/` (`en`), `/ja/`, `/zh/`
 - Blog routes: `/blog/` (`zh`), `/blog/en/`, `/blog/ja/`
-- Each surface keeps its own UI copy dictionaries; this package holds the single source of truth for locale identifiers, BCP 47 / Open Graph / giscus tags, and path helpers.
+- Each surface keeps its own UI copy dictionaries; this package holds the single source of truth for locale identifiers, BCP 47 / Open Graph / giscus tags, path helpers, and browser language redirect resolution (`LOCALE_STORAGE_KEY`, `resolvePreferredLocale`, `resolveLocaleRedirect`).

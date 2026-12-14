@@ -42,9 +42,62 @@
 const OPTION_KEYS = ['notes', 'progress', 'clickToAdvance', 'reducedMotion', 'hideCursor'];
 const SETTINGS_KEY = 'talks:deck-console:settings';
 const KEEP_KEY = 'talks:deck-console:keep';
+const LOCALE_STORAGE_KEY = 'locale';
+const SUPPORTED_LOCALES = ['en', 'ja', 'zh'];
 const FRAME_ID = 'talks-deck-console';
 const CURSOR_IDLE_MS = 2000;
 const IDLE_ATTR = 'data-deck-idle';
+
+/**
+ * Redirects first-time visitors to the edition matching their browser language
+ * before deck scripts mount the guide or advance slides. Mirrors LocaleScript.
+ */
+function redirectToPreferredLocale() {
+  if (new URLSearchParams(location.search).has('presenter')) return;
+  if (/bot|crawl|spider|slurp|lighthouse|google-inspectiontool/i.test(navigator.userAgent)) return;
+  let stored = null;
+  try {
+    stored = localStorage.getItem(LOCALE_STORAGE_KEY);
+  } catch {
+    return;
+  }
+  if (stored && SUPPORTED_LOCALES.includes(stored)) return;
+
+  const normalize = (tag) => {
+    const base = tag ? String(tag).trim().toLowerCase().split(/[-_]/)[0] : '';
+    return SUPPORTED_LOCALES.includes(base) ? base : null;
+  };
+
+  const targets = {};
+  for (const link of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) {
+    const href = link.getAttribute('href');
+    const hreflang = link.getAttribute('hreflang');
+    if (!href || !hreflang || hreflang.toLowerCase() === 'x-default') continue;
+    const locale = normalize(hreflang);
+    if (!locale) continue;
+    try {
+      targets[locale] = new URL(href, location.href).pathname;
+    } catch {}
+  }
+  if (Object.keys(targets).length < 2) return;
+
+  const current = normalize(document.documentElement.lang);
+  const browser = navigator.languages?.length
+    ? navigator.languages
+    : navigator.language
+      ? [navigator.language]
+      : [];
+
+  for (const tag of browser) {
+    const preferred = normalize(tag);
+    if (!preferred || !targets[preferred]) continue;
+    if (preferred === current || targets[preferred] === location.pathname) return;
+    location.replace(targets[preferred] + location.search + location.hash);
+    return;
+  }
+}
+
+redirectToPreferredLocale();
 
 /** The frame's accessible name, per supported locale. */
 const STRINGS = {

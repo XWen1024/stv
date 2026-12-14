@@ -2,6 +2,15 @@
 export const LOCALES = ['en', 'ja', 'zh'] as const;
 export type Locale = (typeof LOCALES)[number];
 
+/** LocalStorage key that records a reader's manual language choice across surfaces. */
+export const LOCALE_STORAGE_KEY = 'locale';
+
+/** An `<link rel="alternate" hreflang="...">` entry read from the document head. */
+export interface AlternateLink {
+  hreflang: string;
+  href: string;
+}
+
 /** A value localized into every published locale. */
 export type Localized<T = string> = Record<Locale, T>;
 
@@ -77,4 +86,63 @@ export function siteLocaleOfPath(pathname: string): Locale {
 /** Picks the reader's locale from a localized record. */
 export function pick<T>(value: Localized<T>, locale: Locale): T {
   return value[locale];
+}
+
+/** Extracts a supported `Locale` from a BCP 47 language tag (e.g. `zh-CN` -> `zh`). */
+export function localeFromTag(tag: string | null | undefined): Locale | null {
+  if (!tag) return null;
+  const base = tag.trim().toLowerCase().split(/[-_]/)[0];
+  return isLocale(base) ? base : null;
+}
+
+/** Picks the first browser language that matches one of the available locales. */
+export function resolvePreferredLocale(
+  languages: readonly string[],
+  available: readonly Locale[] = LOCALES,
+): Locale | null {
+  for (const tag of languages) {
+    const locale = localeFromTag(tag);
+    if (locale && available.includes(locale)) return locale;
+  }
+  return null;
+}
+
+/**
+ * Resolves the pathname a visitor should be redirected to based on browser
+ * language preferences and the page's `<link rel="alternate">` links.
+ * Returns `null` when a manual preference is stored, no alternate edition
+ * matches, or the current page already matches the preferred language.
+ */
+export function resolveLocaleRedirect(options: {
+  currentLang: string;
+  currentPathname: string;
+  baseHref: string;
+  alternates: readonly AlternateLink[];
+  browserLanguages: readonly string[];
+  storedLocale: string | null;
+}): string | null {
+  if (isLocale(options.storedLocale)) return null;
+
+  const targets = new Map<Locale, string>();
+  for (const link of options.alternates) {
+    if (!link.href || link.hreflang.toLowerCase() === 'x-default') continue;
+    const locale = localeFromTag(link.hreflang);
+    if (!locale) continue;
+    try {
+      targets.set(locale, new URL(link.href, options.baseHref).pathname);
+    } catch {
+      // Ignore malformed alternate URLs.
+    }
+  }
+  if (targets.size < 2) return null;
+
+  const preferred = resolvePreferredLocale(options.browserLanguages, [...targets.keys()]);
+  if (!preferred) return null;
+
+  const currentLocale = localeFromTag(options.currentLang);
+  const targetPath = targets.get(preferred);
+  if (!targetPath || preferred === currentLocale || targetPath === options.currentPathname) {
+    return null;
+  }
+  return targetPath;
 }

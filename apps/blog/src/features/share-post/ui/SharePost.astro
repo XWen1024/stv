@@ -1,0 +1,76 @@
+---
+import { postStoryPath } from '@shared/config';
+import { localizePath, t, type Locale } from '@shared/i18n';
+import { Icon, ShareDialog } from '@shared/ui';
+
+interface Props {
+  locale: Locale;
+  postId: string;
+  /** The post's title in the page's locale: the card's text alternative. */
+  title: string;
+}
+
+const { locale, postId, title } = Astro.props;
+---
+
+<div data-share-post data-card={localizePath(locale, postStoryPath(postId))} data-post={postId} data-title={title}>
+  <button type="button" class="trigger" data-share-post-open>
+    <Icon name="Share" size={16} class="glyph" />
+    {t(locale, 'post.share')}
+  </button>
+  <ShareDialog locale={locale} label={t(locale, 'share.post')} />
+</div>
+
+<script>
+  import { createShareDialog, onPageLoad } from '@shared/lib';
+
+  onPageLoad(() => {
+    const root = document.querySelector<HTMLElement>('[data-share-post]');
+    if (!root) return;
+    const { card, post, title } = root.dataset as { card: string; post: string; title: string };
+    const trigger = root.querySelector<HTMLButtonElement>('[data-share-post-open]')!;
+    const dialog = createShareDialog(root.querySelector<HTMLDialogElement>('[data-share-dialog]')!);
+    const controller = new AbortController();
+    const { signal } = controller;
+    // The card is a static file: fetch it as the pointer arrives, so the dialog opens on it.
+    trigger.addEventListener('pointerenter', () => (new Image().src = card), { signal, once: true });
+    trigger.addEventListener('click', () => {
+      dialog.open({ card, alt: title, download: `${post}.jpg`, link: new URL(location.pathname, location.origin).href });
+    }, { signal });
+    return () => {
+      controller.abort();
+      dialog.destroy();
+    };
+  });
+</script>
+
+<style>
+  /* The back link's twin across the row: same size, same quiet color. */
+  .trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color var(--duration-press) var(--ease-out);
+  }
+  .trigger :global(.glyph) {
+    transition: translate var(--duration-toggle) var(--ease-spring);
+  }
+  @media (hover: hover) {
+    .trigger:hover {
+      color: var(--foreground);
+    }
+    .trigger:hover :global(.glyph) {
+      translate: 0 -2px;
+    }
+  }
+  .trigger:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+</style>

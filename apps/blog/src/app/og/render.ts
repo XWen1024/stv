@@ -2,8 +2,9 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { signatureArt } from '@shared/ui';
 import { fitText, lineCount, type TextFit } from '@shared/lib';
-import { parseColor, rgba, token, type Color } from '@app/styles/tokens';
+import type { Scheme } from '@app/styles/tokens';
 import { OG_IMAGE_SIZE, type Card } from './card';
+import { colorOf, div, fill, paint, signatureImage, type Node } from './draw';
 import { loadFonts, type LoadedFonts } from './fonts';
 import background from './assets/background.jpg?inline';
 
@@ -33,15 +34,6 @@ const SIGNATURE_ON_COVER = 36;
 /** Opacity of the background veil over the photo, at the text side and the far side. */
 const VEIL = { text: [0.82, 0.4], site: [0.5, 0.5] } satisfies Record<string, [number, number]>;
 
-type Scheme = 'light' | 'dark';
-
-const colorOf = (name: string, scheme: Scheme = 'light'): Color => parseColor(token(scheme, name));
-const paint = (name: string, scheme: Scheme = 'light') => rgba(colorOf(name, scheme));
-const fill = (name: string, scheme: Scheme = 'light') => {
-  const { r, g, b, alpha } = colorOf(name, scheme);
-  return `fill="rgb(${r},${g},${b})" fill-opacity="${alpha}"`;
-};
-
 const titleSizes = {
   post: { sizes: [52, 46, 40, 36], lines: 2 },
   page: { sizes: [104, 88, 76, 64], lines: 2 },
@@ -56,24 +48,6 @@ function postTitleFit(text: string, width: number): TextFit {
   if (single) return { size: single, lines: 1 };
   return fitText(text, width, titleSizes.post);
 }
-
-/** A React element as a plain object, which satori takes without React. */
-type Node = {
-  type: string;
-  key: null;
-  props: {
-    style?: Record<string, unknown>;
-    src?: string;
-    width?: number;
-    height?: number;
-    children?: Node | string | Array<Node | string>;
-  };
-};
-const div = (style: Record<string, unknown>, children?: Node['props']['children']): Node => ({
-  type: 'div',
-  key: null,
-  props: { style: { display: 'flex', ...style }, children },
-});
 
 interface Box {
   x: number;
@@ -98,14 +72,6 @@ function title(text: string, fit: TextFit, card: Card, fonts: LoadedFonts, width
     },
     text,
   );
-}
-
-/** The signature as an image, so it stacks with the title instead of being placed by hand. */
-function signatureImage(height: number): Node {
-  const width = Math.round((height * signatureArt.width) / signatureArt.height);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${signatureArt.width} ${signatureArt.height}"><path d="${signatureArt.ink}" ${fill('foreground', 'dark')}/><path d="${signatureArt.heart}" ${fill('signature-heart')}/></svg>`;
-  const src = `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-  return { type: 'img', key: null, props: { src, width, height, style: { width, height } } };
 }
 
 /** The event and date under a talk's title, in the interface face. */
@@ -153,7 +119,7 @@ function textLayer(card: Card, fonts: LoadedFonts): Node[] {
         gap: 18,
       },
       [
-        signatureImage(SIGNATURE_ON_COVER),
+        signatureImage(SIGNATURE_ON_COVER, 'dark'),
         title(card.title, postTitleFit(card.title, COVER_TITLE_WIDTH), card, fonts, COVER_TITLE_WIDTH, 'dark'),
       ],
     ),

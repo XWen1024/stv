@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { topicMessage, topicPath, type Topic } from '@entities/topic';
 import { BackLink } from '@features/go-back';
+import { SharePost } from '@features/share-post';
 import { formatDate, isoDate, localizePath, t, type Locale } from '@shared/i18n';
 
 interface Props {
@@ -25,7 +26,14 @@ const { locale, title, summary, post } = Astro.props;
 
 <header class="header">
   <div class="text">
-    {post && <BackLink locale={locale} />}
+    {
+      post && (
+        <div class="bar">
+          <BackLink locale={locale} />
+          <SharePost locale={locale} postId={post.id} title={title} />
+        </div>
+      )
+    }
     <h1 class="title">{title}</h1>
     <p class="summary">{summary}</p>
     {
@@ -71,7 +79,13 @@ const { locale, title, summary, post } = Astro.props;
     max-width: var(--measure);
     margin: clamp(32px, 6vw, 80px) auto 0;
   }
-  .text :global(.back) + .title {
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .bar + .title {
     margin-top: 16px;
   }
   .title {

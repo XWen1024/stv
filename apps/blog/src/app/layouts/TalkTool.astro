@@ -1,5 +1,6 @@
 ---
 import '../styles/talk-tools.css';
+import { LocaleScript } from '@features/switch-locale';
 import { languageTags, type Locale } from '@shared/i18n';
 import { token } from '@app/styles/tokens';
 
@@ -24,6 +25,8 @@ const { locale, title, transparent = false } = Astro.props;
     <meta name="referrer" content="no-referrer" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
+    <slot name="head" />
+    <LocaleScript />
   </head>
   <body class:list={[transparent && 'bg-transparent', 'overscroll-none']}>
     <slot />

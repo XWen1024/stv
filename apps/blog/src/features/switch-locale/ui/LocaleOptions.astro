@@ -20,7 +20,7 @@ const { label, options } = Astro.props;
 ---
 
 <!-- Every language, each named in itself; a check marks the current one. -->
-<div role="group" aria-label={label}>
+<div role="group" aria-label={label} data-locale-options>
   <p class="heading" aria-hidden="true">{label}</p>
   <ul>
     {
@@ -72,3 +72,23 @@ const { label, options } = Astro.props;
     }
   }
 </style>
+
+<script>
+  import { localeFromTag, saveLocalePreference } from '@shared/i18n';
+  import { onPageLoad } from '@shared/lib';
+
+  onPageLoad(() => {
+    const controller = new AbortController();
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-locale-options] a[lang]')) {
+      link.addEventListener(
+        'click',
+        () => {
+          const locale = localeFromTag(link.lang);
+          if (locale) saveLocalePreference(locale);
+        },
+        { signal: controller.signal },
+      );
+    }
+    return () => controller.abort();
+  });
+</script>

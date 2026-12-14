@@ -29,17 +29,18 @@ export const ogImagePath = {
 export const siteCard = (locale: Locale): Card => ({ kind: 'site', locale });
 
 /**
- * The cover is read from the source file beside the post. Posts name it
+ * A post's cover, read from the source file beside the post. Posts name it
  * `cover.<ext>` (see docs/frontend/markdown.md); Astro does not expose the
  * source path of an imported image.
  */
+export const readCover = (post: Post) => readFile(join(dirname(resolve(post.filePath!)), `cover.${post.data.cover.format}`));
+
 export async function postCard(post: Post, locale: Locale): Promise<Card> {
-  const cover = join(dirname(resolve(post.filePath!)), `cover.${post.data.cover.format}`);
   return {
     kind: 'post',
     locale,
     title: post.data.title[locale],
-    cover: await readFile(cover),
+    cover: await readCover(post),
   };
 }
 

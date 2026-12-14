@@ -51,15 +51,17 @@ const notoSansJp = (wght: number): Face => ({
 /** Latin faces first, then the locale's preferred CJK face with the other CJK face as fallback. */
 export function rolesFor(locale: Locale): Record<Role, Face[]> {
   const serif = locale === 'ja' ? [notoSerifJp(500), notoSerifSc(500)] : [notoSerifSc(500), notoSerifJp(500)];
-  const sans = locale === 'ja' ? [notoSansJp(500), notoSansSc(500)] : [notoSansSc(500), notoSansJp(500)];
+  const sans = (wght: number) => (locale === 'ja' ? [notoSansJp(wght), notoSansSc(wght)] : [notoSansSc(wght), notoSansJp(wght)]);
   return {
     /** Titles: the article title's settings (opsz 144, SOFT 40). */
     display: [fraunces({ opsz: 144, wght: 400, SOFT: 40 }), ...serif],
-    label: [plex(500), ...sans],
+    label: [plex(500), ...sans(500)],
+    /** Running text, such as a post's summary: the page's body weight. */
+    body: [plex(400), ...sans(400)],
   };
 }
 
-export type Role = 'display' | 'label';
+export type Role = 'display' | 'label' | 'body';
 
 const require = createRequire(import.meta.url);
 const packageDir = (name: string) => dirname(require.resolve(`${name}/package.json`));

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Segmented, Separator, Switch } from '@astrafoundry/design/ui';
 import type { DeckActionKey, DeckHost, DeckOptionKey, DeckSnapshot } from '@entities/talk-remote';
+import { localeFromTag, saveLocalePreference } from '@shared/i18n';
 
 export type DeckSettingsCopy = Record<DeckOptionKey | DeckActionKey | 'fullscreen' | 'edition', string>;
 
@@ -69,6 +70,9 @@ export function DeckSettings({ host, deck, locale, copy }: Props) {
               value={current.href}
               options={editions.map((edition) => ({ value: edition.href, label: names.of(edition.lang) ?? edition.lang }))}
               onValueChange={(href) => {
+                const selected = editions.find((edition) => edition.href === href);
+                const nextLocale = localeFromTag(selected?.lang);
+                if (nextLocale) saveLocalePreference(nextLocale);
                 if (href !== current.href) doc.defaultView?.location.assign(`${href}${doc.defaultView.location.hash}`);
               }}
             />

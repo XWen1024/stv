@@ -53,11 +53,15 @@ test('blog pages, alternate languages, search, OG and giscus point to the new UR
     assert.ok(html.includes('https://stv.pm/blog/giscus/light.css'));
     const og = await readFile(new URL(`${prefix}og/posts/amex-debit-cgbc.jpg`, dist));
     assert.equal(og.readUInt16BE(), 0xffd8);
+    const story = await readFile(new URL(`${prefix}og/posts/amex-debit-cgbc/story.jpg`, dist));
+    assert.equal(story.readUInt16BE(), 0xffd8);
+    assert.ok(html.includes(`data-card="/${prefix}og/posts/amex-debit-cgbc/story.jpg"`));
   }
   assert.ok(JSON.stringify(search).includes('/blog/en/posts/amex-debit-cgbc/'));
   assert.ok(JSON.stringify(search).includes('/blog/ja/posts/amex-debit-cgbc/'));
   assert.match(await output('blog/giscus/dark.css'), /@font-face/);
   assert.match(await output('404.html'), /name="robots" content="noindex"/);
+  assert.doesNotMatch(await output('404.html'), /rel="alternate"[^>]*hreflang=/);
   const og = await readFile(new URL('opengraph-image.png', dist));
   assert.equal(og.readUInt32BE(16), 1200);
   assert.equal(og.readUInt32BE(20), 630);
@@ -173,6 +177,11 @@ test('muShenzhen publishes Chinese and English editions with matching slide anch
   assert.match(redirects, /^\/talks\/mushenzhen-aaif-2026\/grok https:\/\/cursor\.com\/grok-bot\/link\/v1\/prompt\?text=\S+ 302$/m);
   assert.match(await output('talks/_shared/mobile-guide.js'), /export function mountMobileGuide\b/);
   assert.match(await output('talks/_shared/mobile-guide.css'), /prefers-reduced-motion/);
+  assert.match(await output('talks/_shared/deck-console.js'), /redirectToPreferredLocale/);
+  assert.ok((await output('index.html')).includes('localStorage.getItem(key)'));
+  assert.ok((await output('blog/index.html')).includes('localStorage.getItem(key)'));
+  assert.ok((await output('talks/remote/zh/index.html')).includes('hreflang="en"'));
+  assert.doesNotMatch(await output('talks/console/zh/index.html'), /rel="alternate"[^>]*hreflang=/);
 });
 
 test('each post publishes the text of its numbered blocks for highlight anchors', async () => {

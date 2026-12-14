@@ -103,7 +103,7 @@ Do not introduce a second styling system just to apply a polish fix. Express the
 
 Both sites fold language and theme into one menu behind a button in the header (`MenuPopover` in the blog's `shared/ui`, a native `popover` placed under its button, closed on outside click, Escape, navigation and resize). Inside it:
 
-- **Language** (`features/switch-locale`, `LocaleOptions`): every language, each named in itself, the current one marked with a check. The caller passes the options, so the blog lists its editions and the homepage its three locales.
+- **Language** (`features/switch-locale`, `LocaleOptions`, `LocaleScript`): every language, each named in itself, the current one marked with a check. The caller passes the options, so the blog lists its editions and the homepage its three locales. With nothing stored under `locale`, first-time visitors on any multi-edition page (homepage, blog, talk remote, and standalone talk decks via `/talks/_shared/deck-console.js`) are redirected before paint based on `navigator.languages` and the page's `<link rel="alternate" hreflang>` links, preserving query and hash; picking a language in `LocaleOptions` or a deck's `DeckSettings` persists `locale` in `localStorage` so subsequent visits are never overridden.
 - **Dark mode** (`features/switch-theme`, `ThemeToggle`): one switch (`role="switch"`), on when the page is dark. It stores `light` or `dark` under `theme`; with nothing stored the page follows the system. The new theme opens as a circle from the switch. There is no "system" option and no theme control anywhere else.
 
 ## Homepage chrome

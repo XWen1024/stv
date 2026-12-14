@@ -1,0 +1,48 @@
+---
+import { LOCALE_STORAGE_KEY, locales } from '@shared/i18n';
+---
+
+<!-- Redirects first-time visitors to their browser's preferred edition before paint. -->
+<script is:inline define:vars={{ key: LOCALE_STORAGE_KEY, locales }}>
+  (() => {
+    if (/bot|crawl|spider|slurp|lighthouse|google-inspectiontool/i.test(navigator.userAgent)) return;
+    let stored = null;
+    try {
+      stored = localStorage.getItem(key);
+    } catch {
+      return;
+    }
+    if (stored && locales.includes(stored)) return;
+
+    const normalize = (tag) => {
+      const base = tag ? String(tag).trim().toLowerCase().split(/[-_]/)[0] : '';
+      return locales.includes(base) ? base : null;
+    };
+
+    const targets = {};
+    for (const link of document.head.querySelectorAll('link[rel="alternate"][hreflang]')) {
+      const href = link.getAttribute('href');
+      const hreflang = link.getAttribute('hreflang');
+      if (!href || !hreflang || hreflang.toLowerCase() === 'x-default') continue;
+      const locale = normalize(hreflang);
+      if (!locale) continue;
+      try {
+        targets[locale] = new URL(href, location.href).pathname;
+      } catch {}
+    }
+    if (Object.keys(targets).length < 2) return;
+
+    const current = normalize(document.documentElement.lang);
+    const browser = navigator.languages && navigator.languages.length
+      ? navigator.languages
+      : navigator.language ? [navigator.language] : [];
+
+    for (const tag of browser) {
+      const preferred = normalize(tag);
+      if (!preferred || !targets[preferred]) continue;
+      if (preferred === current || targets[preferred] === location.pathname) return;
+      location.replace(targets[preferred] + location.search + location.hash);
+      return;
+    }
+  })();
+</script>

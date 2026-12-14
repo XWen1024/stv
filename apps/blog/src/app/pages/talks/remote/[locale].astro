@@ -1,7 +1,8 @@
 ---
 import TalkTool from '@app/layouts/TalkTool.astro';
 import { TalkRemotePage } from '@pages/talk-remote';
-import { locales, t, type Locale } from '@shared/i18n';
+import { site, talkRemotePath } from '@shared/config';
+import { languageTags, locales, t, type Locale } from '@shared/i18n';
 
 export function getStaticPaths() {
   return locales.map((locale) => ({ params: { locale }, props: { locale } }));
@@ -11,5 +12,8 @@ const { locale } = Astro.props as { locale: Locale };
 ---
 
 <TalkTool locale={locale} title={t(locale, 'talkRemote.title')}>
+  <Fragment slot="head">
+    {locales.map((option) => <link rel="alternate" hreflang={languageTags[option]} href={new URL(talkRemotePath(option), site.url)} />)}
+  </Fragment>
   <TalkRemotePage locale={locale} />
 </TalkTool>

@@ -1,8 +1,7 @@
 ---
 import { HighlightNotes } from '@features/highlight-comments';
-import { ShareDialog } from '@features/share-highlight';
 import { localizePath, t, type Locale } from '@shared/i18n';
-import { Icon } from '@shared/ui';
+import { Icon, ShareDialog } from '@shared/ui';
 
 interface Props {
   locale: Locale;
@@ -24,15 +23,15 @@ const { locale, postId } = Astro.props;
       {t(locale, 'highlight.share')}
     </button>
   </div>
-  <ShareDialog locale={locale} />
+  <ShareDialog locale={locale} label={t(locale, 'share.passage')} />
   <HighlightNotes locale={locale} />
 </div>
 
 <script>
   import { createHighlightComments } from '@features/highlight-comments';
-  import { createShareDialog } from '@features/share-highlight';
+  import { passageShare } from '@features/share-highlight';
   import type { Locale } from '@shared/i18n';
-  import { onPageLoad } from '@shared/lib';
+  import { createShareDialog, onPageLoad } from '@shared/lib';
   import { trackSelection } from '../lib/selection-toolbar';
 
   onPageLoad(() => {
@@ -41,7 +40,8 @@ const { locale, postId } = Astro.props;
     if (!root || !article) return;
     const { post: postId, locale, localeBase } = root.dataset;
     const toolbar = root.querySelector<HTMLElement>('[data-selection-toolbar]')!;
-    const share = createShareDialog(root.querySelector<HTMLDialogElement>('[data-share-dialog]')!, { postId: postId!, localeBase: localeBase! });
+    const share = createShareDialog(root.querySelector<HTMLDialogElement>('[data-share-dialog]')!);
+    const passage = { postId: postId!, localeBase: localeBase! };
     const comments = createHighlightComments(article, root.querySelector<HTMLElement>('[data-highlight-notes]')!, {
       postId: postId!,
       locale: locale as Locale,
@@ -50,7 +50,7 @@ const { locale, postId } = Astro.props;
     document.body.append(toolbar);
     const stop = trackSelection(article, toolbar, {
       comment: (anchor) => comments.compose(anchor),
-      share: (anchor, quote) => share.open(anchor, quote),
+      share: (anchor, quote) => share.open(passageShare(passage, anchor, quote)),
     });
     return () => {
       stop();

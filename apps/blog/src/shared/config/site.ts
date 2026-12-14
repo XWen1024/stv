@@ -45,6 +45,9 @@ export const talksBasePath = '/talks';
 export const talkEditionPath = (slug: string, edition: string, defaultEdition: string) =>
   `${talksBasePath}/${slug}/${edition === defaultEdition ? '' : `${edition}/`}`;
 
+/** A post's portrait share card inside a blog locale, in that locale's words: `/blog[/<locale>]/og/posts/<slug>/story.jpg`. */
+export const postStoryPath = (slug: string) => `/og/posts/${slug}/story.jpg`;
+
 /** A talk's Open Graph card inside a blog locale, the edition's language: `/blog[/<locale>]/og/talks/<slug>.jpg`. */
 export const talkOgPath = (slug: string) => `/og/talks/${slug}.jpg`;
 

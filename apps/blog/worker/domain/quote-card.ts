@@ -5,6 +5,7 @@
  * which also carries a QR code back to the passage. Pure: returns the tree
  * satori lays out.
  */
+import { qrSvg } from '../../src/shared/lib/qr';
 import { breakUnits, charsForLines, lineCount } from '../../src/shared/lib/text-fit';
 import type { Passage, QuoteCardLayout } from './highlight';
 
@@ -95,10 +96,7 @@ function signature(kit: QuoteKit, height: number): CardNode {
 }
 
 function qrCode(modules: boolean[][], size: number, kit: QuoteKit): CardNode {
-  const count = modules.length;
-  const path = modules.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ''))).join('');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${count} ${count}" shape-rendering="crispEdges"><path d="${path}" fill="${kit.colors.foreground}"/></svg>`;
-  return img(svgData(svg), size, size);
+  return img(svgData(qrSvg(modules, kit.colors.foreground)), size, size);
 }
 
 /** A `#rgb` or `#rrggbb` color at an opacity; the palette writes its plain colors in hex. */
@@ -193,9 +191,8 @@ export function quoteCard(input: CardInput): CardNode {
       },
       [
         div({ flexDirection: 'column', gap: 24, flex: 1 }, [
-          signature(kit, 52),
+          signature(kit, 80),
           div({ display: 'block', ...label, color: kit.colors.foreground, lineClamp: 2 }, title),
-          div({ ...label, fontSize: spec.label * 0.85 }, kit.host),
         ]),
         ...(input.qr ? [qrCode(input.qr, qrSize, kit)] : []),
       ],

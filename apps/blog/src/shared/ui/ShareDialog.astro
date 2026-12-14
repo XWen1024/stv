@@ -1,17 +1,24 @@
 ---
-import { Icon } from '@shared/ui';
 import { t, type Locale } from '@shared/i18n';
+import Icon from './Icon.astro';
 
+/**
+ * A portrait card to save and a link to copy, for whatever the reader
+ * shares: a passage (`features/share-highlight`) or a whole post
+ * (`features/share-post`). `createShareDialog` in `shared/lib` drives it.
+ */
 interface Props {
   locale: Locale;
+  /** Names what is shared, for assistive technology. */
+  label: string;
 }
 
-const { locale } = Astro.props;
+const { locale, label } = Astro.props;
 ---
 
 <dialog
   class="share"
-  aria-label={t(locale, 'share.title')}
+  aria-label={label}
   data-share-dialog
   data-label-copy={t(locale, 'share.copyLink')}
   data-label-copied={t(locale, 'share.copied')}
@@ -39,7 +46,7 @@ const { locale } = Astro.props;
 </dialog>
 
 <style>
-  @reference "../../../app/styles/global.css";
+  @reference "../../app/styles/global.css";
   .share {
     position: fixed;
     inset: 0;
