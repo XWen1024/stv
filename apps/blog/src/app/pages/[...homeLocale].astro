@@ -4,10 +4,10 @@ import { firstYear } from '@app/lib';
 import { getPosts } from '@entities/post';
 import { getTalks } from '@entities/talk';
 import { LocaleOptions } from '@features/switch-locale';
-import { ThemeScript, ThemeToggle } from '@features/switch-theme';
+import { ThemeToggle } from '@features/switch-theme';
 import { SiteFooter } from '@widgets/site-footer';
 import { site, talkEditionPath } from '@shared/config';
-import { localizePath } from '@shared/i18n';
+import { localizePath, t } from '@shared/i18n';
 import { MenuPopover } from '@shared/ui';
 import { DEFAULT_LOCALE, getCopy, Home, LOCALE_META, LOCALES, localePath, OWNER_AVATAR } from '@stv/home';
 import photos from '@stv/home/photos.json';
@@ -72,8 +72,8 @@ const languages = LOCALES.map((option) => ({
     <meta property="og:image:alt" content={copy.socialCard.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content={site.handle} />
-    <ThemeScript />
   </Fragment>
+  <a class="skip" href="#main">{t(locale, 'a11y.skip')}</a>
   <!--
     The blog's language and theme menu. The homepage has no bar to float, so
     the button stands on the page without a capsule, and settles in after the
@@ -90,7 +90,9 @@ const languages = LOCALES.map((option) => ({
       </div>
     </div>
   </header>
-  <Home client:load locale={locale} posts={posts} talks={talks} photos={photos} />
+  <div transition:name="page">
+    <Home client:load locale={locale} posts={posts} talks={talks} photos={photos} />
+  </div>
   <!-- The blog's footer, set to the homepage's column (home-column in @stv/home's styles). -->
   <div class="home-column">
     <SiteFooter locale={locale} since={await firstYear()} />

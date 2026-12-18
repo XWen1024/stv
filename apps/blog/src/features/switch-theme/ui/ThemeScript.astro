@@ -4,13 +4,17 @@ import { THEME_STORAGE_KEY } from '../model/theme';
 
 <!-- Applies the stored theme, or the system's, before first paint and after every client-side swap. -->
 <script is:inline define:vars={{ key: THEME_STORAGE_KEY }}>
-  const query = matchMedia('(prefers-color-scheme: dark)');
-  const apply = (doc = document) => {
-    const stored = localStorage.getItem(key);
-    const dark = stored === 'dark' || (stored !== 'light' && query.matches);
-    doc.documentElement.classList.toggle('dark', dark);
-  };
-  apply();
-  document.addEventListener('astro:before-swap', (event) => apply(event.newDocument));
-  query.addEventListener('change', () => apply());
+  (() => {
+    const query = matchMedia('(prefers-color-scheme: dark)');
+    const apply = (doc = document) => {
+      const stored = localStorage.getItem(key);
+      const dark = stored === 'dark' || (stored !== 'light' && query.matches);
+      doc.documentElement.classList.toggle('dark', dark);
+    };
+    apply();
+    if (window.__stvThemeScriptInit) return;
+    window.__stvThemeScriptInit = true;
+    document.addEventListener('astro:before-swap', (event) => apply(event.newDocument));
+    query.addEventListener('change', () => apply());
+  })();
 </script>

@@ -46,7 +46,35 @@ export default defineConfig({
     }),
   },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [
+      {
+        name: 'dev-music-api',
+        enforce: 'pre',
+        configureServer(server) {
+          const handle = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse, next: () => void) => {
+            if (req.method !== 'GET' || !req.url?.startsWith('/api/music/')) return next();
+            const rawId = req.url.slice('/api/music/'.length).split(/[?#]/)[0]?.replace(/\/$/, '') ?? '';
+            if (!rawId || rawId.includes('/')) return next();
+            try {
+              const upstream = await fetch(`${site.url}/api/music/${encodeURIComponent(rawId)}`, {
+                headers: { Accept: 'application/json' },
+              });
+              res.statusCode = upstream.status;
+              res.setHeader('Content-Type', upstream.headers.get('content-type') ?? 'application/json; charset=utf-8');
+              res.end(await upstream.text());
+            } catch {
+              res.statusCode = 502;
+              res.setHeader('Content-Type', 'application/json; charset=utf-8');
+              res.end(JSON.stringify({ success: false, error: { code: 'UPSTREAM_ERROR', message: 'Could not reach music API.' } }));
+            }
+          };
+          return () => {
+            server.middlewares.stack.unshift({ route: '', handle });
+          };
+        },
+      },
+      tailwindcss(),
+    ],
     // The homepage, shared packages, content and pnpm's store live outside this app.
     // Disable FSEvents so Chokidar uses Node's kqueue watcher instead of fsevents@2.3.3,
     // which drops change events on macOS 26 and prevents live reload.

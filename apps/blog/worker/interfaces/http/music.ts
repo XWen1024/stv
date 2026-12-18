@@ -3,8 +3,8 @@ import { resolveTrack } from '../../application/music';
 import { cached } from '../../infrastructure/cache';
 import { fail, ok } from './respond';
 
-/** `/api/music/<video id>` */
-export const MUSIC_ROUTE = /^\/api\/music\/([^/]+)$/;
+/** `/api/music/<video id>` (with optional trailing slash to match `trailingSlash: 'always'`). */
+export const MUSIC_ROUTE = /^\/api\/music\/([^/]+)\/?$/;
 
 /** A week: a song's details and lyrics rarely change, and a miss costs several upstream requests. */
 const TRACK_TTL = 604_800;

@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import remarkDirective from 'remark-directive';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +10,7 @@ async function renderPostMarkdown(md: string): Promise<string> {
     remarkPlugins: [remarkDirective, remarkBlogDirectives],
   });
   const result = await processor.render(md, {
-    fileURL: new URL('file:///repo/content/posts/sample-post/index.md'),
+    fileURL: pathToFileURL(path.resolve('/repo/content/posts/sample-post/index.md')),
   });
   return result.code;
 }

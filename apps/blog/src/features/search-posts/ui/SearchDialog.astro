@@ -68,7 +68,8 @@ const { locale } = Astro.props;
   }
 
   onPageLoad(() => {
-    const dialog = document.querySelector<HTMLDialogElement>('[data-search]')!;
+    const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
+    if (!dialog) return;
     const input = dialog.querySelector<HTMLInputElement>('[data-search-input]')!;
     const list = dialog.querySelector<HTMLUListElement>('[data-search-results]')!;
     const empty = dialog.querySelector<HTMLElement>('[data-search-empty]')!;

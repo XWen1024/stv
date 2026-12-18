@@ -61,6 +61,22 @@ html[data-transition-kind="topic"]::view-transition-new(page) {
   opacity: 1;
 }
 
+/* Keep the persistent floating music capsule anchored with zero flicker during swaps. */
+::view-transition-group(music-dock) {
+  z-index: 45;
+  animation-duration: 0ms;
+}
+
+::view-transition-old(music-dock) {
+  animation: none;
+  opacity: 0;
+}
+
+::view-transition-new(music-dock) {
+  animation: none;
+  opacity: 1;
+}
+
 ::view-transition-group(topic-bar) {
   z-index: 5;
   animation-duration: var(--duration-indicator);

@@ -9,11 +9,15 @@
  * - Marks `<html>` with `data-client-navigated` so initial-load entrance
  *   animations never replay when `data-astro-transition` clears at transition end.
  */
+import { swapFunctions } from 'astro:transitions/client';
 import { blogBasePath, postsBasePath } from '@shared/config/site';
 import { stripLocale } from '@shared/i18n';
 
 const EAGER_DECODE_LIMIT = 8;
 const DECODE_BUDGET_MS = 120;
+const TRANSITIONS_KEY = '__stvTransitionsInit';
+const MUSIC_HOST_SELECTOR = '[data-astro-transition-persist="music-host"]';
+const PERSIST_ATTR = 'data-astro-transition-persist';
 
 function postSlugOf(url: URL): string | null {
   if (!url.pathname.startsWith(`${blogBasePath}/`)) return null;
@@ -57,7 +61,67 @@ function predecodeEagerImages(doc: Document): Promise<unknown> {
   ]);
 }
 
+/**
+ * Swaps `document.body` contents in place while leaving the persistent music
+ * host untouched as a direct child of `document.body`. This guarantees that
+ * browsers without `Element.prototype.moveBefore` (e.g. Safari, Firefox) never
+ * detach or reload the YouTube iframe during client-router navigations.
+ */
+function swapBodyPreservingMusicHost(newBody: HTMLElement): void {
+  const currentBody = document.body;
+  const musicHost = currentBody.querySelector<HTMLElement>(MUSIC_HOST_SELECTOR);
+  if (!musicHost || musicHost.parentElement !== currentBody) {
+    swapFunctions.swapBodyElement(newBody, currentBody);
+    return;
+  }
+
+  // Carry over any other persisted elements (e.g. `brand-signature`) into `newBody`.
+  for (const el of currentBody.querySelectorAll<HTMLElement>(`[${PERSIST_ATTR}]`)) {
+    if (el === musicHost) continue;
+    const id = el.getAttribute(PERSIST_ATTR);
+    if (!id) continue;
+    const target = newBody.querySelector<HTMLElement>(`[${PERSIST_ATTR}="${CSS.escape(id)}"]`);
+    if (target) target.replaceWith(el);
+  }
+
+  // Remove the incoming placeholder music host so the live one stays unique.
+  newBody.querySelector(MUSIC_HOST_SELECTOR)?.remove();
+
+  // Sync body attributes.
+  for (const attr of [...currentBody.attributes]) {
+    if (!newBody.hasAttribute(attr.name)) currentBody.removeAttribute(attr.name);
+  }
+  for (const attr of [...newBody.attributes]) {
+    currentBody.setAttribute(attr.name, attr.value);
+  }
+
+  // Remove every current body child except the live music host.
+  for (const node of [...currentBody.childNodes]) {
+    if (node !== musicHost) node.remove();
+  }
+
+  // Reify inert <video>/<audio> elements from DOMParser so their media stack initializes.
+  for (const media of newBody.querySelectorAll('video, audio')) {
+    const fresh = document.createElement(media.localName) as HTMLMediaElement;
+    for (const attr of media.attributes) fresh.setAttribute(attr.name, attr.value);
+    fresh.innerHTML = media.innerHTML;
+    if (fresh.hasAttribute('muted')) fresh.muted = true;
+    media.replaceWith(fresh);
+  }
+
+  // Insert incoming body nodes right before the live music host.
+  const fragment = document.createDocumentFragment();
+  while (newBody.firstChild) {
+    fragment.append(newBody.firstChild);
+  }
+  currentBody.insertBefore(fragment, musicHost);
+}
+
 export function initTransitions() {
+  const scope = globalThis as typeof globalThis & { [TRANSITIONS_KEY]?: boolean };
+  if (scope[TRANSITIONS_KEY]) return;
+  scope[TRANSITIONS_KEY] = true;
+
   document.addEventListener('astro:before-preparation', (event) => {
     const originalLoader = event.loader;
 
@@ -101,6 +165,20 @@ export function initTransitions() {
       }
 
       await predecodeEagerImages(next);
+    };
+  });
+
+  document.addEventListener('astro:before-swap', (event) => {
+    // Always preserve the live music host in place so the YouTube iframe is
+    // never detached or reloaded in any browser (Chrome, Edge, Safari, Firefox).
+    if (!document.body.querySelector(MUSIC_HOST_SELECTOR)) return;
+    event.swap = () => {
+      swapFunctions.deselectScripts(event.newDocument);
+      swapFunctions.swapRootAttributes(event.newDocument);
+      swapFunctions.swapHeadElements(event.newDocument);
+      const restoreFocus = swapFunctions.saveFocus();
+      swapBodyPreservingMusicHost(event.newDocument.body);
+      restoreFocus();
     };
   });
 }

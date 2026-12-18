@@ -112,3 +112,20 @@
   font-size: clamp(44px, 7vw, 88px);
   @apply display-face;
 }
+
+.skip {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 9999px;
+  background: var(--foreground);
+  color: var(--background);
+  translate: 0 -200%;
+  transition: translate var(--duration-toggle) var(--ease-out);
+}
+
+.skip:focus-visible {
+  translate: 0 0;
+}

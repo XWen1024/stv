@@ -117,7 +117,7 @@ test('each talk deck is served whole at /talks/<slug>/ and the homepage links to
     const slides = new URL(`${talk.name}/slides/`, talks);
     for (const file of await readdir(slides, { recursive: true, withFileTypes: true })) {
       if (!file.isFile() || file.name === '.DS_Store') continue;
-      const path = relative(fileURLToPath(slides), join(file.parentPath, file.name));
+      const path = relative(fileURLToPath(slides), join(file.parentPath, file.name)).replaceAll('\\', '/');
       const built = await readFile(new URL(`talks/${talk.name}/${path}`, dist));
       const source = await readFile(new URL(path, slides));
       if (/^(?:[a-z]{2}\/)?index\.html$/.test(path)) {

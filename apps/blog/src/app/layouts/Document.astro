@@ -1,9 +1,6 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import SiteShell from './SiteShell.astro';
 import { OG_IMAGE_SIZE, ogImagePath } from '@app/og';
-import { ThemeScript } from '@features/switch-theme';
-import { BackScript } from '@features/go-back';
 import { SearchDialog } from '@features/search-posts';
 import { SiteHeader } from '@widgets/site-header';
 import { SiteFooter } from '@widgets/site-footer';
@@ -57,13 +54,6 @@ const canonical = new URL(localizePath(locale, path), Astro.site);
     <meta property="og:image:alt" content={title ?? siteTitle} />
     {published && <meta property="article:published_time" content={published.toISOString()} />}
     <meta name="twitter:card" content="summary_large_image" />
-    <ThemeScript />
-    <BackScript />
-    <script>
-      import { initTransitions } from '@app/transitions';
-      initTransitions();
-    </script>
-    <ClientRouter fallback="swap" />
   </Fragment>
   <a class="skip" href="#main">{t(locale, 'a11y.skip')}</a>
   <SiteHeader locale={locale} />
@@ -86,21 +76,3 @@ const canonical = new URL(localizePath(locale, path), Astro.site);
     }
   });
 </script>
-
-<style>
-  .skip {
-    position: fixed;
-    left: 16px;
-    top: 12px;
-    z-index: 60;
-    padding: 8px 14px;
-    border-radius: 9999px;
-    background: var(--foreground);
-    color: var(--background);
-    translate: 0 -200%;
-    transition: translate var(--duration-toggle) var(--ease-out);
-  }
-  .skip:focus-visible {
-    translate: 0 0;
-  }
-</style>

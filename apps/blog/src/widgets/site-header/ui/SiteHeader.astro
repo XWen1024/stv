@@ -37,7 +37,7 @@ const languages = locales.map((target) => ({
 
     <nav class="nav" aria-label={t(locale, 'nav.primary')} id="site-menu" popover data-material="raised">
       <ul class="links">
-        <li><a href={homeLocalePath(locale)} data-astro-reload>{t(locale, 'nav.home')}</a></li>
+        <li><a href={homeLocalePath(locale)}>{t(locale, 'nav.home')}</a></li>
         {
           nav.map(({ path, label }) => {
             const active = current === path;

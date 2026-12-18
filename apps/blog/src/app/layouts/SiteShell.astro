@@ -1,6 +1,10 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import { BackScript } from '@features/go-back';
+import { PersistentMusicHost } from '@features/play-music';
 import { LocaleScript } from '@features/switch-locale';
+import { ThemeScript } from '@features/switch-theme';
 import { token } from '@app/styles/tokens';
 
 interface Props {
@@ -21,8 +25,16 @@ const { lang, surface } = Astro.props;
     <link rel="sitemap" href="/sitemap-index.xml" />
     <slot name="head" />
     <LocaleScript />
+    <ThemeScript />
+    <BackScript />
+    <script>
+      import { initTransitions } from '@app/transitions';
+      initTransitions();
+    </script>
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <slot />
+    <PersistentMusicHost />
   </body>
 </html>

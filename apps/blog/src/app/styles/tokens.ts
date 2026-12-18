@@ -11,9 +11,10 @@ export type Scheme = 'light' | 'dark';
 export type Tokens = Readonly<Record<string, string>>;
 
 function block(css: string, selector: string): Record<string, string> {
-  const start = css.indexOf(`${selector} {`);
+  const normalized = css.replace(/\r\n/g, '\n');
+  const start = normalized.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`tokens: no "${selector}" block`);
-  const body = css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+  const body = normalized.slice(normalized.indexOf('{', start) + 1, normalized.indexOf('}', start));
   const declarations: Record<string, string> = {};
   for (const match of body.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/--([\w-]+)\s*:\s*([^;]+);/g)) {
     declarations[match[1]] = match[2].replace(/\s+/g, ' ').trim();

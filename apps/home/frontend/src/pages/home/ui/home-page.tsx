@@ -29,7 +29,7 @@ export interface HomePageProps {
 export function HomePage({ locale, posts, talks, photos }: HomePageProps) {
   return (
     <div className="flex flex-col">
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <div className="mx-auto w-full max-w-2xl space-y-16 px-5 pt-4 sm:px-6 sm:pt-12">
           <div>
             <Intro locale={locale} />

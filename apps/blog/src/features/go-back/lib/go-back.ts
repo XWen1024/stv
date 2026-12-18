@@ -2,6 +2,7 @@ import { postsBasePath } from '@shared/config/site';
 
 /** Where the reader was before the page they are on, when they got here by following a link within the site. */
 let cameFrom: URL | null = null;
+const GO_BACK_KEY = '__stvGoBackInit';
 
 /**
  * Makes `a[data-back]` return to the list the reader came from, at the scroll
@@ -9,6 +10,10 @@ let cameFrom: URL | null = null;
  * arrived from elsewhere, or from another post, follow the link as written.
  */
 export function initGoBack() {
+  const scope = globalThis as typeof globalThis & { [GO_BACK_KEY]?: boolean };
+  if (scope[GO_BACK_KEY]) return;
+  scope[GO_BACK_KEY] = true;
+
   document.addEventListener('astro:before-preparation', (event) => {
     cameFrom = event.navigationType === 'traverse' ? null : event.from;
   });
