@@ -64,11 +64,11 @@ Assets live next to the post that uses them. Images go through Astro's image pip
 
 | Layer | In this project |
 | --- | --- |
-| `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integration, the build-time song and lyrics lookup (`app/music`) |
-| `pages` | one component per screen: home, topic, post, archive, info, not-found, the talk console and the talk remote |
-| `widgets` | site header and footer, post grid, topic bar, article parts, the selection toolbar (`article-highlights`), archive timeline, post neighbours, the talk console (`talk-console`) and remote (`talk-remote`) |
-| `features` | theme toggle, language options, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, post sharing (`share-post`), inline comments, link previews, glossary terms, the music player, and for talks: slide previews (`preview-slides`), deck settings (`configure-deck`), pairing and the encrypted channel (`remote-control`), ink on the stage (`annotate-slide`) |
-| `entities` | `post`, `topic`, `info-page`, `highlight`, `glossary`, `track`, `talk`, `talk-remote` (the deck host contract, the remote's messages and wire) — content queries and pure rules |
+| `app` (Astro `srcDir`) | route files, document layout, global styles (on `@stv/design`), content config, markdown plugins, build integrations (`post-assets`, `talk-decks`, and dev-only `dev-studio`), the build-time song and lyrics lookup (`app/music`) |
+| `pages` | one component per screen: home, topic, post, archive, info, not-found, the talk console, the talk remote, and the dev-only publish studio (`dev-studio`) |
+| `widgets` | site header and footer, post grid, topic bar, article parts, the selection toolbar (`article-highlights`), archive timeline, post neighbours, the talk console (`talk-console`), remote (`talk-remote`), and the dev-only publish studio (`dev-studio`) |
+| `features` | theme toggle, language options, search, post comments, the post's back link, embed fitting, image zoom, code copy, Mermaid, link localization, reveal on read, back to top, highlight sharing, post sharing (`share-post`), inline comments, link previews, glossary terms, the music player, the dev-only WeChat/Zhihu export client & rasterizer (`dev-studio`), and for talks: slide previews (`preview-slides`), deck settings (`configure-deck`), pairing and the encrypted channel (`remote-control`), ink on the stage (`annotate-slide`) |
+| `entities` | `post`, `topic`, `info-page`, `highlight`, `glossary`, `track`, `talk`, `talk-remote` (the deck host contract, the remote's messages and wire), `publish-export` (WeChat/Zhihu AST compilers, Zhihu language map, ZIP packager) — content queries and pure rules |
 | `shared` | i18n, site config, DOM helpers, the hover card (`hoverCards`, `HoverCard`), the share dialog (`ShareDialog`, `createShareDialog`), icons, the signature |
 
 ### Documented exception

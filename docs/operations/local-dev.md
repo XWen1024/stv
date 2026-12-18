@@ -18,6 +18,14 @@ Open `http://localhost:4321/` for the homepage, `/ja/` and `/zh/` for its transl
 
 The first build optimizes every image. Later builds reuse `apps/blog/node_modules/.astro`. If a Markdown plugin change appears stale, restart after removing the data-store cache under `apps/blog/.astro` and `apps/blog/node_modules/.astro`.
 
+## Publish Studio (dev only)
+
+While `make dev` (or `pnpm dev`) is running, open `http://localhost:4321/studio/` to export any post (including `draft: true` posts) for WeChat Official Account (`微信公众号`) or Zhihu (`知乎专栏`).
+
+- **Dev-only boundary.** `apps/blog/src/app/integrations/dev-studio.ts` injects `/studio` only when `command === 'dev'` and serves its local API under `/__studio/api/*` through Vite's dev middleware. `pnpm build` omits `/studio` and all studio assets completely (checked by `pnpm test:build`).
+- **WeChat export.** Inlines all styles as sRGB hex/rgb (no `<style>` or CSS variables), wraps list items in `<li><section>`, highlights code blocks via Shiki with `&nbsp;` indentation and `<br/>` line breaks, converts external links to numbered footnotes, rasterizes `<figure class="fig">` diagrams, Mermaid blocks and KaTeX formulas to 2× PNGs, and supports compressed Base64 embedding, placeholder + per-image PNG clipboard copy, or a custom CDN prefix.
+- **Zhihu export.** Produces Zhihu-ready rich HTML (`<img eeimg="1|2">` preserving exact inner whitespace, `<pre lang>` mapped to Zhihu's official language IDs, `data-draft-type="table"` / `link-card` / `reference`) as well as clean GFM Markdown for Zhihu's Markdown import, plus a one-click `.zip` bundle of all optimized images and rendered diagrams.
+
 ## Updating the gallery
 
 Export `UNSPLASH_ACCESS_KEY` and run `pnpm refresh:photos`. Review and commit the resulting `apps/home/photos.json` with the update. The command validates every returned photo and replaces the snapshot only after a successful fetch. `UNSPLASH_USERNAME` and `UNSPLASH_API_URL` can point to another profile or a local test stub. Ordinary builds read the checked-in snapshot.

@@ -15,6 +15,7 @@ import { rehypeInternalLinks } from './src/app/markdown/rehype-internal-links';
 import { rehypeTextBlocks } from './src/app/markdown/rehype-text-blocks';
 import { postAssets } from './src/app/integrations/post-assets';
 import { talkDecks } from './src/app/integrations/talk-decks';
+import { devStudio } from './src/app/integrations/dev-studio';
 
 export default defineConfig({
   site: site.url,
@@ -29,6 +30,7 @@ export default defineConfig({
     sitemap({ filter: (page) => ![talkToolPaths.console, talkToolPaths.remote].some((tool) => page.includes(`${talksBasePath}/${tool}/`)) }),
     postAssets(),
     talkDecks(),
+    devStudio(),
   ],
   image: { layout: 'constrained', responsiveStyles: true },
   markdown: {

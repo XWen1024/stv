@@ -29,7 +29,7 @@ The package also exports `navy-ink.css`, `foundation.css` and `sunbeam/cjk.css` 
 
 - **Hover.** Controls take Sunbeam's faces (`material-face`, `material-thumb`) and settle when pressed (`pressable`); a row in a list of links takes `list-row`, the flat face under the pointer. Text links only change color. Both sites keep the system cursor.
 
-**Components.** The blog's talk console and remote (`/talks/console/`, `/talks/remote/`) are built from `@astrafoundry/design/ui` (Button, IconButton, Dialog, Drawer, Switch, Segmented, Panel, StatusDot, Empty, Tooltip) on top of these tokens; their stylesheet, `apps/blog/src/app/styles/talk-tools.css`, adds an `@source` for the package's `dist`. Use those components there rather than hand-built controls.
+**Components.** The blog's talk console and remote (`/talks/console/`, `/talks/remote/`) are built from `@astrafoundry/design/ui` (Button, IconButton, Dialog, Drawer, Switch, Segmented, Panel, StatusDot, Empty, Tooltip) on top of these tokens; their stylesheet, `apps/blog/src/app/styles/talk-tools.css`, adds an `@source` for the package's `dist`. Use those components there rather than hand-built controls. The local-only Publish Studio (`/studio/`, injected only in `astro dev` by `app/integrations/dev-studio.ts`) loads `@astrafoundry/design/styles.css` (Sunbeam's warm ink and yellow palette) and `@astrafoundry/design/ui` directly via `apps/blog/src/app/styles/dev-studio.css`.
 
 What stays a site's own: the blog's figure kit, prose and article layout; the homepage's avatar with its story ring and note bubble, its story viewer and photo viewer. Neither site adds its own cursor, hover glow or pointer-following effect.
 

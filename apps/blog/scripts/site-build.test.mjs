@@ -200,3 +200,20 @@ test('each post publishes the text of its numbered blocks for highlight anchors'
   for (const color of Object.values(kit.colors)) assert.match(color, /^#[\da-f]{3,6}$/i);
   assert.ok(kit.signature.ink && kit.host === 'stv.pm');
 });
+
+test('dev-only publish studio is completely absent from production builds', async () => {
+  await assert.rejects(readdir(new URL('studio/', dist)));
+  await assert.rejects(readFile(new URL('studio/index.html', dist)));
+  const sitemap = await output('sitemap-0.xml');
+  assert.ok(!sitemap.includes('/studio'));
+  const entries = await readdir(dist, { recursive: true, withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const rel = relative(fileURLToPath(dist), join(entry.parentPath, entry.name));
+    assert.ok(!rel.startsWith('studio/'), `unexpected studio build file: ${rel}`);
+    if (/\.(html|js|mjs|css)$/.test(entry.name)) {
+      const text = await readFile(join(entry.parentPath, entry.name), 'utf8');
+      assert.ok(!text.includes('/__studio/api/'), `unexpected studio API reference in ${rel}`);
+    }
+  }
+});
