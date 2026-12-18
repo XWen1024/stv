@@ -191,6 +191,7 @@
 .prose .fig-panel.outline {
   border: calc(2 * var(--u)) solid var(--fig-line);
   background-color: transparent;
+  outline: none;
 }
 
 .prose .fig-panel.outline.accent {

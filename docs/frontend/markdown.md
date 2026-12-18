@@ -118,7 +118,30 @@ A raw `<iframe>` in markdown is passed through unchanged.
 | `::video{src="./clip.mov"}` | native video |
 | `:::callout{icon="🔥"}` … `:::` | aside |
 | `::::columns` / `:::column{ratio="50"}` … `:::` / `::::` | side-by-side blocks |
+| `::::sticky{src="./scene.html"}` / `:::step{step="1"}` … `:::` / `::::` | sticky scrollytelling stage synced with scrolling steps |
 | `:term[RAG]{#rag}` | a glossary term: dotted underline, its definition in a card (see below) |
+
+### Sticky scrollytelling protocol (`::::sticky`)
+
+Pair scrolling narrative `:::step` blocks with a pinned visual stage (typically an interactive HTML canvas embed):
+
+```md
+::::sticky{src="./scene.html" title="Accessible title" side="right" columns="42/58" trigger="0.42"}
+
+:::step{step="1"}
+Step prose…
+:::
+
+:::step{step="2"}
+Next step prose…
+:::
+
+::::
+```
+
+- **Attributes on `::::sticky`**: `src` (or a `:::stage` child block holding custom markdown/media), `title`, `ratio`, `side` (`right` default or `left`), `columns` (narrative/stage ratio such as `42/58`), and `trigger` (viewport activation ratio `0..1`, default `0.42`).
+- **Attributes on `:::step`**: optional `step` / `id` / `key` identifier (auto-numbered `1..N` when omitted).
+- **Embed runtime protocol (`features/sync-sticky`)**: Local `src` frames receive `?sticky=1`. As the active step changes (via scroll or step click), the host dispatches a `stv:sticky-step` `CustomEvent` on `[data-sticky-story]` and sends `{ type: 'stv:sticky-step', version: 1, step, index, total, direction, source }` via `postMessage` to the iframe. An embedded document may post `{ type: 'stv:sticky-ready', version: 1 }` to `window.parent` on mount to receive the current active step immediately. On narrow screens (`<= 860px`), the stage stacks at the top and stays pinned above the scrolling steps.
 
 The favicon is fetched from the linked site at build time and cached in `apps/blog/public/favicons/`. Delete a file there to fetch it again. A site that has no icon shows its initial instead.
 

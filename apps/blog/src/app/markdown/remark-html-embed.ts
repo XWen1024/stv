@@ -19,7 +19,9 @@ export function remarkHtmlEmbed() {
       if (node.lang !== 'html' || !node.meta || !/(^|\s)embed(\s|$)/.test(node.meta) || !parent || index === undefined) return;
       const title = metaAttribute(node.meta, 'title');
       const frame = h('div', { className: ['embed-viewport'] }, [
-        h('iframe', { srcdoc: node.value, title, loading: 'lazy', sandbox: 'allow-scripts allow-same-origin', dataEmbedFrame: '' }),
+        h('div', { className: ['embed-clip'] }, [
+          h('iframe', { srcdoc: node.value, title, loading: 'lazy', sandbox: 'allow-scripts allow-same-origin', dataEmbedFrame: '' }),
+        ]),
       ]);
       parent.children[index] = {
         type: 'paragraph',

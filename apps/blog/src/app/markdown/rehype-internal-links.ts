@@ -76,16 +76,29 @@ async function addFavicon(node: Element, href: string) {
   const icon = await siteFavicon(href);
   if (!icon) return;
   node.properties.dataFavicon = '';
-  node.children.unshift(
-    h('img', {
-      className: ['link-favicon'],
-      src: icon,
-      width: 16,
-      height: 16,
-      alt: '',
-      loading: 'lazy',
-      decoding: 'async',
-      ariaHidden: 'true',
-    }),
-  );
+  const img = h('img', {
+    className: ['link-favicon'],
+    src: icon,
+    width: 16,
+    height: 16,
+    alt: '',
+    loading: 'lazy',
+    decoding: 'async',
+    ariaHidden: 'true',
+  });
+  const first = node.children[0];
+  if (first?.type === 'text' && first.value.length > 0) {
+    // Keep the favicon glued to the opening characters/host so it never orphans at line end.
+    const match = /^(\s*\S{1,12}(?:\/)?)/.exec(first.value);
+    if (match) {
+      const head = match[1];
+      const rest = first.value.slice(head.length);
+      first.value = rest;
+      const headSpan = h('span', { className: ['link-head'] }, [img, head]);
+      if (rest) node.children.unshift(headSpan);
+      else node.children.splice(0, 1, headSpan);
+      return;
+    }
+  }
+  node.children.unshift(img);
 }

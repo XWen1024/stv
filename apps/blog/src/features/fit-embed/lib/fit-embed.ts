@@ -6,7 +6,8 @@
 export function fitEmbeds(root: ParentNode, openLabel: string): () => void {
   const observers: ResizeObserver[] = [];
   for (const frame of root.querySelectorAll<HTMLIFrameElement>('iframe[data-embed-frame]')) {
-    const viewport = frame.parentElement!;
+    const clip = frame.parentElement!;
+    const viewport = frame.closest<HTMLElement>('.embed-viewport') ?? clip;
     const figure = viewport.closest<HTMLElement>('[data-embed]')!;
     if (figure.dataset.embed === 'local') addOpenLink(viewport, frame.src, openLabel);
     if (figure.dataset.embed === 'remote') {
@@ -17,7 +18,7 @@ export function fitEmbeds(root: ParentNode, openLabel: string): () => void {
     const fit = () => {
       const doc = frame.contentDocument;
       if (!doc?.documentElement) return;
-      const available = viewport.clientWidth - paddingX(viewport);
+      const available = clip === viewport ? viewport.clientWidth - paddingX(viewport) : clip.clientWidth;
       frame.style.width = `${available}px`;
       // Overflow ends at the content's right edge; add the body's right padding
       // back so a centred stage keeps the margin it was designed with.

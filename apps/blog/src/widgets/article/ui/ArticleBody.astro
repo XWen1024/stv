@@ -63,6 +63,7 @@ const figureHeads = [
   import { linkPreview } from '@features/preview-link';
   import { addCopyButtons } from '@features/copy-code';
   import { fitEmbeds } from '@features/fit-embed';
+  import { syncStickyStories } from '@features/sync-sticky';
   import { enableImageZoom } from '@features/zoom-image';
   import { renderMermaid } from '@features/render-mermaid';
   import { revealOnRead } from '@features/reveal-on-read';
@@ -80,6 +81,7 @@ const figureHeads = [
     if (definitions) sources.push(explainTerm(definitions));
     const cleanups = [
       fitEmbeds(article, labelOpen!),
+      syncStickyStories(article),
       enableImageZoom(article, labelClose!),
       renderMermaid(article),
       revealOnRead(article),

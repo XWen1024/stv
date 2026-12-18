@@ -10,6 +10,8 @@
  *   ::video{src="./clip.mov"}                              a native video
  *   :::callout{icon="🔥"} … :::                            an aside
  *   ::::columns / :::column{ratio="50"} … ::: / ::::       side-by-side blocks
+ *   ::::sticky{src="./scene.html"} / :::step{step="1"} … ::: / ::::
+ *                                                           scrollytelling stage beside steps
  *   :term[RAG]{#rag}                                        a term the glossary explains
  *
  * Any other `:name` sequence is ordinary prose (`localhost:8080`, `a:b`), so
@@ -51,22 +53,45 @@ function captionChildren(node: ContainerDirective): RootContent[] {
 const PLAYER_ALLOW = 'accelerometer; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share';
 const PAGE_SANDBOX = ['allow-scripts', 'allow-same-origin', 'allow-popups', 'allow-forms', 'allow-presentation'];
 
+function withQueryParam(url: string, key: string, value: string): string {
+  const [withoutHash, hash = ''] = url.split('#', 2);
+  const [base, query = ''] = withoutHash.split('?', 2);
+  const params = new URLSearchParams(query);
+  if (!params.has(key)) params.set(key, value);
+  const qs = params.toString();
+  return `${base}${qs ? `?${qs}` : ''}${hash ? `#${hash}` : ''}`;
+}
+
 function embedFrame(properties: Properties, ratio: string | undefined): Element {
   return h('div', { className: ['embed-viewport'], style: ratio ? `--embed-ratio:${ratio}` : undefined }, [
-    h('iframe', { loading: 'lazy', dataEmbedFrame: '', ...properties }),
+    h('div', { className: ['embed-clip'] }, [
+      h('iframe', { loading: 'lazy', dataEmbedFrame: '', ...properties }),
+    ]),
   ]);
 }
 
 /** The figure's kind (`data-embed`) and what it holds, for an embed whose content is not a prepared post. */
-function embedContent(src: string, title: string | undefined, ratio: string | undefined, file: VFile): { kind: string; content: Element } {
-  const url = resolvePostAsset(src, file);
-  if (!/^https?:/.test(url)) return { kind: 'local', content: embedFrame({ src: url, title }, ratio) };
-  const remote = resolveRemoteEmbed(url);
-  const shared = { title, referrerPolicy: 'strict-origin-when-cross-origin' };
+function embedContent(
+  src: string,
+  title: string | undefined,
+  ratio: string | undefined,
+  file: VFile,
+  sticky = false,
+): { kind: string; content: Element } {
+  const resolved = resolvePostAsset(src, file);
+  if (!/^https?:/.test(resolved)) {
+    const url = sticky ? withQueryParam(resolved, 'sticky', '1') : resolved;
+    return {
+      kind: 'local',
+      content: embedFrame({ src: url, title, ...(sticky ? { dataStickyFrame: '' } : {}) }, ratio),
+    };
+  }
+  const remote = resolveRemoteEmbed(resolved);
+  const shared = { title, referrerPolicy: 'strict-origin-when-cross-origin', ...(sticky ? { dataStickyFrame: '' } : {}) };
   if (remote.kind === 'player') {
     return { kind: 'remote', content: embedFrame({ ...shared, src: remote.src, allow: PLAYER_ALLOW, allowFullScreen: true }, ratio ?? '16/9') };
   }
-  return { kind: 'remote', content: embedFrame({ ...shared, src: url, sandbox: PAGE_SANDBOX }, ratio ?? '16/9') };
+  return { kind: 'remote', content: embedFrame({ ...shared, src: resolved, sandbox: PAGE_SANDBOX }, ratio ?? '16/9') };
 }
 
 function transformEmbed(node: ContainerDirective | LeafDirective, file: VFile, prepared: Map<string, Element>) {
@@ -119,7 +144,7 @@ function transformBookmark(node: LeafDirective, file: VFile, icon: string | null
 async function prepareEmbeds(tree: Root): Promise<Map<string, Element>> {
   const sources = new Set<string>();
   visit(tree, (node) => {
-    if ((node.type !== 'leafDirective' && node.type !== 'containerDirective') || node.name !== 'embed') return;
+    if ((node.type !== 'leafDirective' && node.type !== 'containerDirective') || (node.name !== 'embed' && node.name !== 'sticky')) return;
     const src = node.attributes?.src;
     if (src && /^https?:/.test(src) && resolveRemoteEmbed(src).kind === 'post') sources.add(src);
   });
@@ -153,6 +178,101 @@ function transformColumns(node: ContainerDirective, file: VFile) {
   const track = columns.map((column) => `${Number(column.attributes?.ratio ?? 1)}fr`).join(' ');
   node.data = { hName: 'div', hProperties: { className: ['columns'], style: `--columns:${track}` } };
   for (const column of columns) column.data = { hName: 'div', hProperties: { className: ['column'] } };
+}
+
+function parseStickyColumns(raw: string | undefined, side: 'left' | 'right', node: ContainerDirective, file: VFile): string {
+  if (!raw) return side === 'left' ? 'minmax(0, 58fr) minmax(0, 42fr)' : 'minmax(0, 42fr) minmax(0, 58fr)';
+  const parts = raw.trim().split(/[/:\s]+/).map(Number);
+  if (parts.length !== 2 || parts.some((n) => !Number.isFinite(n) || n <= 0)) {
+    file.fail(`sticky columns "${raw}" must be two positive numbers like "42/58"`, node);
+  }
+  const [stepsCol, stageCol] = parts;
+  return side === 'left'
+    ? `minmax(0, ${stageCol}fr) minmax(0, ${stepsCol}fr)`
+    : `minmax(0, ${stepsCol}fr) minmax(0, ${stageCol}fr)`;
+}
+
+/**
+ * Sticky scrollytelling container (`::::sticky`) pairing scrolling `:::step`
+ * prose blocks with a pinned visual stage (typically an interactive HTML embed).
+ */
+function transformSticky(node: ContainerDirective, file: VFile, prepared: Map<string, Element>) {
+  const { src, title, ratio, side: rawSide, columns: rawColumns, trigger: rawTrigger } = node.attributes ?? {};
+  const side = rawSide ?? 'right';
+  if (side !== 'left' && side !== 'right') file.fail(`sticky side must be "left" or "right", got "${side}"`, node);
+
+  const trigger = rawTrigger !== undefined ? Number(rawTrigger) : 0.42;
+  if (!Number.isFinite(trigger) || trigger <= 0 || trigger >= 1) {
+    file.fail(`sticky trigger "${rawTrigger}" must be a number between 0 and 1`, node);
+  }
+
+  let stageNode: ContainerDirective | undefined;
+  const steps: ContainerDirective[] = [];
+  for (const child of node.children) {
+    if (child.type !== 'containerDirective') {
+      file.fail('sticky may only contain :::step and optional :::stage blocks', child);
+    }
+    if (child.name === 'step') {
+      steps.push(child);
+    } else if (child.name === 'stage') {
+      if (stageNode) file.fail('sticky may contain at most one :::stage block', child);
+      stageNode = child;
+    } else {
+      file.fail(`unexpected directive :::${child.name} inside sticky`, child);
+    }
+  }
+  if (!steps.length) file.fail('sticky needs at least one :::step block', node);
+  if (!src && !stageNode) file.fail('sticky needs a src attribute or a :::stage block', node);
+
+  steps.forEach((step, index) => {
+    const key = step.attributes?.step ?? step.attributes?.id ?? step.attributes?.key ?? String(index + 1);
+    step.data = {
+      hName: 'div',
+      hProperties: {
+        className: ['sticky-step'],
+        dataStickyStep: String(key),
+        dataStickyIndex: String(index),
+        ...(index === 0 ? { dataActive: 'true' } : {}),
+      },
+    };
+  });
+
+  const cols = parseStickyColumns(rawColumns ?? undefined, side, node, file);
+  node.data = {
+    hName: 'section',
+    hProperties: {
+      className: ['sticky-story'],
+      dataStickyStory: '',
+      dataStickySide: side,
+      dataStickyTrigger: String(trigger),
+      style: `--sticky-cols:${cols}`,
+    },
+  };
+
+  const stepsWrapper = {
+    type: 'paragraph' as const,
+    data: { hName: 'div', hProperties: { className: ['sticky-steps'] } },
+    children: steps as unknown as PhrasingContent[],
+  };
+
+  let stageWrapper: RootContent;
+  if (stageNode) {
+    stageNode.data = { hName: 'div', hProperties: { className: ['sticky-stage'] } };
+    stageWrapper = stageNode;
+  } else {
+    const ready = prepared.get(src!);
+    const { kind, content } = ready
+      ? { kind: ready.tagName === 'a' ? 'link' : 'post', content: ready }
+      : embedContent(src!, title ?? undefined, ratio ?? undefined, file, true);
+    const fig = h('figure', { className: ['embed'], dataEmbed: kind }, [content]);
+    stageWrapper = {
+      type: 'paragraph',
+      data: { hName: 'div', hProperties: { className: ['sticky-stage'] }, hChildren: [fig] },
+      children: [],
+    };
+  }
+
+  node.children = [stepsWrapper, stageWrapper];
 }
 
 /**
@@ -231,6 +351,11 @@ export function remarkBlogDirectives() {
         case 'containerDirective:columns':
           return transformColumns(node as ContainerDirective, file);
         case 'containerDirective:column':
+          return;
+        case 'containerDirective:sticky':
+          return transformSticky(node as ContainerDirective, file, prepared);
+        case 'containerDirective:step':
+        case 'containerDirective:stage':
           return;
         case 'textDirective:term':
           return transformTerm(node as TextDirective, file, terms);

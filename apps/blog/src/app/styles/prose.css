@@ -16,20 +16,13 @@
 }
 
 /*
- * Chinese runs flush to both edges, as printed Chinese does: a line that
- * breaks before a Latin word would otherwise leave a ragged right edge.
- * The space is spread between characters, never stretched inside words.
- * Plain greedy wrapping, not the `pretty` the foundation sets on paragraphs:
- * Safari's `pretty` re-breaks the whole paragraph to even out a ragged edge,
- * ending lines early on purpose, and justification then stretches each of
- * those lines, so letter spacing swings from line to line. No
- * `hanging-punctuation` either: Safari, the only browser that draws it, also
- * breaks justified lines early. The exclusion of an embedded post sits
- * inside `:where`, so it does not outweigh a centered pull quote.
+ * Chinese body paragraphs run flush to both edges (`text-justify: auto` keeps
+ * CJK text balanced without stretching inside Latin words). List items stay
+ * start-aligned so trailing URLs and inline code never pull bullet lines apart.
  */
-.prose:lang(zh) :where(p, li):where(:not(.x-post-text)) {
+.prose:lang(zh) p:where(:not(.x-post-text)) {
   text-align: justify;
-  text-justify: inter-character;
+  text-justify: auto;
   text-wrap: wrap;
 }
 
@@ -105,6 +98,10 @@
 }
 
 /* Inline site favicon prepended to external markdown links. */
+.prose .link-head {
+  white-space: nowrap;
+}
+
 .prose img.link-favicon {
   display: inline-block;
   width: 1.05em;
@@ -326,7 +323,7 @@
 
 /* Media ------------------------------------------------------------------ */
 
-.prose :where(.figure, .gallery, .embed, .video, .columns) {
+.prose :where(.figure, .gallery, .embed, .video, .columns, .sticky-story) {
   margin-block: 2em;
 }
 
@@ -412,6 +409,95 @@
   padding-inline: 0;
 }
 
+/* Sticky scrollytelling ------------------------------------------------- */
+
+.prose .sticky-story {
+  display: grid;
+  grid-template-columns: var(--sticky-cols, minmax(0, 42fr) minmax(0, 58fr));
+  gap: 24px;
+  align-items: start;
+  margin-inline: calc(var(--breakout) * -1);
+}
+
+.prose .sticky-story[data-sticky-side="left"] .sticky-stage {
+  order: -1;
+}
+
+.prose .sticky-stage {
+  position: sticky;
+  top: calc(var(--header-height) + 28px);
+}
+
+.prose .sticky-stage :where(.embed, .video) {
+  margin-inline: 0;
+  margin-block: 0;
+}
+
+.prose .sticky-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 14vh;
+}
+
+.prose .sticky-step {
+  padding: 16px 20px;
+  @apply rounded-continuous-[18px];
+  border: 1px solid transparent;
+  background: transparent;
+  opacity: 0.48;
+  cursor: pointer;
+  transition:
+    opacity var(--duration-toggle) var(--ease-out),
+    background-color var(--duration-toggle) var(--ease-out),
+    border-color var(--duration-toggle) var(--ease-out),
+    box-shadow var(--duration-toggle) var(--ease-out);
+}
+
+.prose .sticky-step > * + * {
+  margin-top: 0.45em;
+}
+
+.prose .sticky-step > :first-child {
+  margin-top: 0;
+}
+
+.prose .sticky-step[data-active] {
+  opacity: 1;
+  background: var(--flat-face);
+  border-color: var(--border);
+  box-shadow: var(--shadow-1);
+}
+
+@media (hover: hover) {
+  .prose .sticky-step:not([data-active]):hover {
+    opacity: 0.78;
+    background: var(--flat-face);
+  }
+}
+
+@media (max-width: 860px) {
+  .prose .sticky-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-inline: 0;
+  }
+
+  .prose .sticky-stage {
+    order: -1;
+    top: calc(var(--header-height) + 8px);
+    z-index: 3;
+    padding-bottom: 6px;
+    background: linear-gradient(to bottom, var(--background) 88%, transparent);
+    box-shadow: 0 -16px 0 var(--background);
+  }
+
+  .prose .sticky-steps {
+    gap: 14px;
+    padding-bottom: 4vh;
+  }
+}
+
 /* An embed sits in a raised bezel, the way a screen sits in a device. */
 .prose :where(.embed, .video) {
   margin-inline: calc(var(--breakout) * -1);
@@ -434,6 +520,14 @@
   overflow: hidden;
 }
 
+.prose .embed-clip {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  @apply rounded-continuous-panel-inner;
+  background: var(--substrate);
+}
+
 .prose .embed-viewport[style*="--embed-ratio"] iframe {
   aspect-ratio: var(--embed-ratio);
   height: auto;
@@ -444,7 +538,6 @@
   width: 100%;
   height: 360px;
   border: 0;
-  @apply rounded-continuous-panel-inner;
   background: var(--substrate);
   transform-origin: 0 0;
   opacity: 0;
