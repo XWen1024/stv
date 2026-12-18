@@ -83,6 +83,10 @@
   }
 }
 
+html[data-client-navigated] .home-chrome {
+  animation: none;
+}
+
 /*
  * Homepage playlist player: mirrors the blog's MusicPlayer on Sunbeam's
  * raised material, with a collapsible playlist drawer when multiple songs
@@ -431,16 +435,11 @@
   display: block;
 }
 
-.home-player-line-translation,
-.home-player-dock-translation {
+.home-player-line-translation {
   display: none;
 }
 
 .home-player[data-show-translation] .home-player-line-translation {
-  display: block;
-}
-
-.home-player-dock[data-show-translation] .home-player-dock-translation:not(:empty) {
   display: block;
 }
 
@@ -562,110 +561,6 @@
   color: var(--muted-foreground);
 }
 
-/* Floating capsule dock while the card is scrolled out of view. */
-.home-player-dock {
-  position: fixed;
-  left: 50%;
-  bottom: max(16px, env(safe-area-inset-bottom));
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(420px, calc(100vw - 2 * var(--gutter, 1.25rem)));
-  padding: 6px;
-  border-radius: 9999px;
-  translate: -50% calc(100% + 32px);
-  visibility: hidden;
-  transition:
-    translate 500ms var(--ease-spring),
-    bottom 500ms var(--ease-spring),
-    visibility 500ms;
-}
-
-.home-player-dock[data-shown] {
-  translate: -50% 0;
-  visibility: visible;
-}
-
-.home-player-dock-art {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border-radius: 9999px;
-  object-fit: cover;
-  outline: 1px solid var(--image-outline);
-  outline-offset: -1px;
-}
-
-.home-player-dock-line {
-  flex: 1;
-  min-width: 0;
-  text-align: start;
-  cursor: pointer;
-}
-
-.home-player-dock-now,
-.home-player-dock-lyric {
-  display: grid;
-}
-
-.home-player-dock-lyric,
-.home-player-dock[data-line] .home-player-dock-now {
-  display: none;
-}
-
-.home-player-dock[data-line] .home-player-dock-lyric {
-  display: grid;
-}
-
-.home-player-dock-primary,
-.home-player-dock-secondary {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.home-player-dock-primary {
-  font-size: 13.5px;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.home-player-dock-secondary {
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: var(--muted-foreground);
-}
-
-.home-player-dock-secondary:empty {
-  display: none;
-}
-
-.home-player-dock-skip {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 9999px;
-  color: var(--muted-foreground);
-  cursor: pointer;
-  transition: color var(--duration-toggle) var(--ease-out);
-  @apply pressable material-face;
-}
-
-@media (hover: hover) {
-  .home-player-dock-skip:hover {
-    color: var(--foreground);
-  }
-}
-
-.home-player-dock-play {
-  flex: none;
-  width: 36px;
-  height: 36px;
-}
-
 @media (max-width: 720px) {
   .home-player {
     --art: 60px;
@@ -684,7 +579,7 @@
     height: 28px;
   }
 
-  .home-player-play:not(.home-player-dock-play) {
+  .home-player-play {
     width: 40px;
     height: 40px;
   }
@@ -698,8 +593,7 @@
   .home-player-lines,
   .home-player-lyrics-fold,
   .home-player-playlist-fold,
-  .home-player-playlist-chevron,
-  .home-player-dock {
+  .home-player-playlist-chevron {
     transition: none;
   }
 }

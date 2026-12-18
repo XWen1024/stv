@@ -35,6 +35,7 @@ export const en: Record<MessageKey, string> = {
   'music.listen': 'Listen on YouTube Music',
   'music.unavailable': 'This song can’t be played here',
   'music.backToPlayer': 'Back to the player',
+  'music.next': 'Next track',
   'comments.label': 'Comments',
   'highlight.toolbar': 'Selected text',
   'highlight.comment': 'Comment',

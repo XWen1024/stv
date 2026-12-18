@@ -33,6 +33,7 @@ export const zh = {
   'music.listen': '在 YouTube Music 收听',
   'music.unavailable': '这首歌不能在本页播放',
   'music.backToPlayer': '回到播放器',
+  'music.next': '下一首',
   'comments.label': '评论',
   'highlight.toolbar': '选中的文字',
   'highlight.comment': '评论',

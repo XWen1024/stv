@@ -12,6 +12,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./lookup": "./src/lookup/index.ts",
+    "./player-store": "./src/player-store.ts",
     "./youtube-embed": "./src/youtube-embed.ts"
   },
   "devDependencies": {

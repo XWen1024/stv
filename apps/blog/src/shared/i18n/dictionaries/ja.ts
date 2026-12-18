@@ -35,6 +35,7 @@ export const ja: Record<MessageKey, string> = {
   'music.listen': 'YouTube Music で聴く',
   'music.unavailable': 'この曲はここでは再生できません',
   'music.backToPlayer': 'プレーヤーに戻る',
+  'music.next': '次の曲',
   'comments.label': 'コメント',
   'highlight.toolbar': '選択したテキスト',
   'highlight.comment': 'コメント',

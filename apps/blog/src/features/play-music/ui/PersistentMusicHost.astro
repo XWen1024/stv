@@ -1,0 +1,206 @@
+---
+import { defaultLocale, t } from '@shared/i18n';
+import { Icon } from '@shared/ui';
+---
+
+<!--
+  Site-wide persistent music host. Kept alive across every client-router
+  navigation via `transition:persist="music-host"` so YouTube playback never
+  interrupts when moving between the homepage, blog, posts, archive, or info
+  pages.
+-->
+<div class="music-host" data-persistent-music-host transition:persist="music-host">
+  <div class="iframe-host" data-music-iframe-host aria-hidden="true"></div>
+  <div class="persistent-dock material-panel" data-material="raised" data-persistent-music-dock inert>
+    <img class="dock-art" data-dock-art alt="" width="36" height="36" decoding="async" hidden />
+    <button type="button" class="dock-line" data-dock-return aria-label={t(defaultLocale, 'music.backToPlayer')}>
+      <span class="dock-now">
+        <span class="dock-primary" data-dock-title></span>
+        <span class="dock-secondary" data-dock-artist></span>
+      </span>
+      <span class="dock-lyric" data-dock-lyric>
+        <span class="dock-primary" data-dock-text></span>
+        <span class="dock-secondary dock-translation" data-dock-translation></span>
+      </span>
+    </button>
+    <button type="button" class="dock-skip" data-dock-next aria-label={t(defaultLocale, 'music.next')} hidden>
+      <Icon name="SkipForward" size={14} strokeWidth={2} />
+    </button>
+    <button type="button" class="dock-play" data-dock-play aria-label={t(defaultLocale, 'music.play')}>
+      <Icon name="Play" size={15} strokeWidth={2} class="icon-play" />
+      <Icon name="Pause" size={15} strokeWidth={2} class="icon-pause" />
+    </button>
+  </div>
+</div>
+
+<script>
+  import { initPersistentMusicHost } from '../lib/persistent-dock';
+
+  initPersistentMusicHost();
+</script>
+
+<style>
+  @reference "../../../app/styles/global.css";
+
+  .iframe-host {
+    position: fixed;
+    left: -9999px;
+    bottom: 0;
+    z-index: -1;
+    width: 200px;
+    height: 112px;
+    opacity: 0;
+    clip-path: inset(50%);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .iframe-host :global(iframe) {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* Centered bottom capsule that stays pinned across every route while playing. */
+  .persistent-dock {
+    position: fixed;
+    left: 50%;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: min(420px, calc(100vw - 2 * var(--gutter, 1.25rem)));
+    padding: 6px;
+    border-radius: 9999px;
+    view-transition-name: music-dock;
+    translate: -50% calc(100% + 32px);
+    visibility: hidden;
+    transition:
+      translate 500ms var(--ease-spring),
+      bottom 500ms var(--ease-spring),
+      visibility 500ms;
+  }
+  .persistent-dock[data-shown] {
+    translate: -50% 0;
+    visibility: visible;
+  }
+  /* On narrow screens where the article contents dock floats at the bottom too, ride above it. */
+  @media (width < theme(--breakpoint-toc)) {
+    :global(:root:has([data-toc][data-shown])) .persistent-dock {
+      bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+    }
+  }
+  .dock-art {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    object-fit: cover;
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  .dock-art[hidden] {
+    display: none;
+  }
+  .dock-line {
+    flex: 1;
+    min-width: 0;
+    padding-inline: 4px;
+    text-align: start;
+    cursor: pointer;
+  }
+  .dock-now,
+  .dock-lyric {
+    display: grid;
+  }
+  .dock-lyric,
+  .persistent-dock[data-line] .dock-now {
+    display: none;
+  }
+  .persistent-dock[data-line] .dock-lyric {
+    display: grid;
+  }
+  .dock-primary,
+  .dock-secondary {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dock-primary {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--foreground);
+  }
+  .dock-secondary {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--muted-foreground);
+  }
+  .dock-secondary:empty,
+  .dock-translation {
+    display: none;
+  }
+  .persistent-dock[data-show-translation] .dock-translation:not(:empty) {
+    display: block;
+  }
+  .dock-skip {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9999px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    transition: color var(--duration-toggle) var(--ease-out);
+    @apply pressable material-face;
+  }
+  .dock-skip[hidden] {
+    display: none;
+  }
+  .dock-skip :global(svg) {
+    fill: currentColor;
+  }
+  @media (hover: hover) {
+    .dock-skip:hover {
+      color: var(--foreground);
+    }
+  }
+  .dock-play {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    color: var(--primary-foreground);
+    cursor: pointer;
+    @apply material-face-primary pressable;
+  }
+  .dock-play :global(svg) {
+    grid-area: 1 / 1;
+    fill: currentColor;
+    transition:
+      opacity var(--duration-toggle) var(--ease-out),
+      scale var(--duration-toggle) var(--ease-spring);
+  }
+  .dock-play :global(.icon-play) {
+    translate: 1px 0;
+  }
+  .dock-play :global(.icon-pause),
+  .persistent-dock[data-playing] .dock-play :global(.icon-play) {
+    opacity: 0;
+    scale: 0.6;
+  }
+  .persistent-dock[data-playing] .dock-play :global(.icon-pause) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .persistent-dock {
+      transition: none;
+    }
+  }
+</style>
