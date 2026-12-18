@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PowerContext 演讲演示片段</title>
+  <link rel="stylesheet" href="/talks/mushenzhen-aaif-2026/v1796983998/css/stage.css" />
+  <link rel="stylesheet" href="/talks/mushenzhen-aaif-2026/v1796983998/css/scenes.css" />
+  <style>
+    @font-face {
+      font-family: "Kinghwa OldSong";
+      src: url("/talks/mushenzhen-aaif-2026/assets/fonts/kinghwa-oldsong.woff2") format("woff2");
+      font-display: swap;
+    }
+    :root {
+      --serif: "Kinghwa OldSong", "Noto Serif SC", "Songti SC", Georgia, serif;
+      --mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --bg: #0d0e12;
+      --fg: #f4f4f6;
+      --btn-scale: 1;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    p { margin: 0; }
+    .wrap {
+      position: relative;
+      width: 100%;
+    }
+    .scene-host.stg-host {
+      position: relative;
+      overflow: visible;
+    }
+    .scene-host .stg-wall {
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+    .replay-btn {
+      position: absolute;
+      bottom: calc(16px * var(--btn-scale));
+      right: calc(16px * var(--btn-scale));
+      z-index: 90;
+      width: calc(40px * var(--btn-scale));
+      height: calc(40px * var(--btn-scale));
+      padding: 0;
+      border-radius: calc(11px * var(--btn-scale));
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(16, 18, 24, 0.72);
+      backdrop-filter: blur(8px);
+      color: #f4f4f6;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+    }
+    .replay-btn:hover {
+      background: rgba(0, 109, 255, 0.88);
+      border-color: rgba(153, 197, 255, 0.7);
+    }
+    .replay-btn:active {
+      transform: scale(0.94);
+    }
+    .replay-btn svg {
+      width: calc(19px * var(--btn-scale));
+      height: calc(19px * var(--btn-scale));
+      display: block;
+    }
+    body.blue-bg {
+      --bg: #006dff;
+    }
+    body.blue-bg .replay-btn {
+      background: rgba(8, 30, 74, 0.45);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    body.light-bg {
+      --bg: #f6f6f6;
+      --fg: #0f0f0f;
+    }
+    body.light-bg .replay-btn {
+      background: rgba(255, 255, 255, 0.84);
+      border-color: rgba(15, 15, 15, 0.16);
+      color: #1a1a1a;
+    }
+    body.light-bg .replay-btn:hover {
+      background: #006dff;
+      border-color: #006dff;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="wrap">
+    <div id="sceneHost" class="scene-host"></div>
+    <button type="button" class="replay-btn" id="replayBtn" aria-label="重播演示" title="重播演示">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+        <path d="M3 3v5h5" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    // Align rAF timestamps with performance.now() so lazy-loaded iframes never get negative deltas.
+    (() => {
+      const nativeRaf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => nativeRaf(() => cb(performance.now()));
+    })();
+  </script>
+  <script type="module">
+    import { SCENES } from "/talks/mushenzhen-aaif-2026/v1796983998/js/scenes/index.js";
+
+    const CONFIG = {
+      hook:      { w: 1120, h: 860, wall: true, padL: 0, padR: 0, padT: 0, padB: 0 },
+      tunnel:    { w: 1664, h: 600, wall: false, padL: 24, padR: 24, padT: 112, padB: 20 },
+      islands:   { w: 1664, h: 620, wall: false, padL: 24, padR: 24, padT: 16, padB: 18 },
+      caseWeek:  { w: 1664, h: 660, wall: false, padL: 24, padR: 24, padT: 16, padB: 24 },
+      bench:     { w: 1664, h: 700, wall: false, padL: 32, padR: 32, padT: 24, padB: 24, theme: "blue" },
+      hub:       { w: 1664, h: 620, wall: false, padL: 24, padR: 24, padT: 16, padB: 16 },
+      minimax:   { w: 1100, h: 860, wall: true, padL: 0, padR: 0, padT: 0, padB: 0 },
+      magpie:    { w: 1240, h: 820, wall: true, padL: 0, padR: 0, padT: 0, padB: 0 },
+      arion:     { w: 1200, h: 820, wall: true, padL: 0, padR: 0, padT: 0, padB: 0 },
+      boundary:  { w: 1100, h: 900, wall: true, padL: 0, padR: 0, padT: 0, padB: 0, theme: "light" },
+      relay:     { w: 1840, h: 900, wall: true, padL: 0, padR: 0, padT: 0, padB: 0 },
+      pr:        { w: 1100, h: 900, wall: true, padL: 0, padR: 0, padT: 0, padB: 0 },
+    };
+
+    const params = new URLSearchParams(location.search);
+    const name = params.get("scene") || "hook";
+    const meta = CONFIG[name] || CONFIG.hook;
+    const render = SCENES[name];
+
+    const host = document.getElementById("sceneHost");
+    const wrap = document.getElementById("wrap");
+    const replayBtn = document.getElementById("replayBtn");
+
+    if (meta.theme === "blue") document.body.classList.add("blue-bg");
+    if (meta.theme === "light") document.body.classList.add("light-bg");
+
+    const hostW = meta.w + (meta.wall ? 80 : 0);
+    const hostH = meta.h + (meta.wall ? 80 : 0);
+    const bodyW = hostW + meta.padL + meta.padR;
+
+    document.body.style.width = `${bodyW}px`;
+    wrap.style.width = `${bodyW}px`;
+    wrap.style.padding = `${meta.padT}px ${meta.padR}px ${meta.padB}px ${meta.padL}px`;
+    document.documentElement.style.setProperty("--btn-scale", (bodyW / 920).toFixed(3));
+    host.style.width = `${hostW}px`;
+    host.style.height = `${hostH}px`;
+
+    const still = params.get("still") === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let ctl = null;
+    let started = false;
+
+    function play(forceStill = still) {
+      if (ctl?.stop) ctl.stop();
+      host.replaceChildren();
+      started = true;
+      if (render) {
+        ctl = render(host, { still: forceStill });
+      }
+    }
+
+    replayBtn.addEventListener("click", () => play(false));
+
+    // Render finished static frame initially when reduced motion is preferred, otherwise start live when visible
+    if (still) {
+      play(true);
+    } else if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (!started && entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          play(false);
+        }
+      }, { threshold: 0.15 });
+      io.observe(host);
+    } else {
+      play(false);
+    }
+  </script>
+</body>
+</html>

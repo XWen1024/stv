@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>扫码在 Grok Bot 一键部署 PowerContext</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7fa;
+      --card: #ffffff;
+      --panel: #eef1f7;
+      --ink: #131c31;
+      --muted: #52607a;
+      --line: #d7deeb;
+      --accent: #3f7ad4;
+      --accent-soft: rgba(63, 122, 212, 0.12);
+      --accent-ink: #225bb5;
+      --code-bg: #eef2f8;
+      --ok: #1f8f54;
+    }
+    html.dark {
+      --bg: #0c1324;
+      --card: #10192e;
+      --panel: #16213a;
+      --ink: #edf1f8;
+      --muted: #98a6bf;
+      --line: #27344f;
+      --accent: #6899eb;
+      --accent-soft: rgba(104, 153, 235, 0.16);
+      --accent-ink: #8db6ff;
+      --code-bg: #151f36;
+      --ok: #42be7d;
+    }
+    @media (prefers-color-scheme: dark) {
+      html:not(.light) {
+        --bg: #0c1324;
+        --card: #10192e;
+        --panel: #16213a;
+        --ink: #edf1f8;
+        --muted: #98a6bf;
+        --line: #27344f;
+        --accent: #6899eb;
+        --accent-soft: rgba(104, 153, 235, 0.16);
+        --accent-ink: #8db6ff;
+        --code-bg: #151f36;
+        --ok: #42be7d;
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); }
+    body {
+      width: 920px;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+    }
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 272px;
+      gap: 28px;
+      align-items: center;
+      padding: 28px 30px;
+      background: var(--bg);
+    }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+    .kicker svg { width: 16px; height: 16px; fill: currentColor; }
+    h2 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .step strong { color: var(--ink); font-weight: 600; }
+    .num {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .prompt-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--code-bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    button, .btn-link {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    button.copied {
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .qr-card {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px -14px rgba(10, 20, 40, 0.25);
+    }
+    .qr-svg {
+      display: block;
+      width: 224px;
+      height: 224px;
+    }
+    .qr-cap {
+      font-size: 13px;
+      font-weight: 600;
+      color: #111827;
+      text-align: center;
+    }
+    .qr-sub {
+      font-size: 11.5px;
+      color: #6b7280;
+      text-align: center;
+      margin-top: -6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div>
+      <div class="kicker">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></svg>
+        <span>Grok Bot · 云端 Sandbox 一键部署</span>
+      </div>
+      <h2>扫码把 PowerContext 装进 Grok Bot 并转成公网服务</h2>
+      <div class="steps">
+        <div class="step"><span class="num">1</span><span>手机扫码唤起 <strong>Grok Bot</strong> 并自动填入预置部署指令，直接点击发送。</span></div>
+        <div class="step"><span class="num">2</span><span>它在虚拟机内安装 <strong>PowerContext</strong>，通过 <code>hostc</code> 开启公网 HTTPS 与一次性 <code>Bearer Token</code>。</span></div>
+        <div class="step"><span class="num">3</span><span>写入验证记忆后只返回 <strong>Prompt B</strong>，发给第二个 Agent 即可通过公网直接检索。</span></div>
+      </div>
+      <div class="prompt-box" id="promptText">请读取并严格执行 https://github.com/stvlynn/powercontext-demo-skill 中的 skill，在云端 Sandbox 部署 PowerContext，并只输出它要求交给第二个 agent 的 Prompt B。</div>
+      <div class="actions">
+        <button type="button" class="primary" id="copyBtn">复制预填提示词</button>
+        <a class="btn-link" href="https://stv.pm/talks/mushenzhen-aaif-2026/grok" target="_blank" rel="noopener">直接打开 Grok Bot ↗</a>
+      </div>
+    </div>
+    <div class="qr-card">
+      <svg class="qr-svg" viewBox="-2 -2 45 45" width="220" height="220" role="img" aria-label="扫码在 Grok Bot 中打开一键部署指令的二维码"><rect x="-2" y="-2" width="45" height="45" rx="2" fill="#ffffff"/><rect x="0.5" y="0.5" width="6" height="6" rx="1.4" fill="none" stroke="#111" stroke-width="1"/><rect x="2" y="2" width="3" height="3" rx="0.7" fill="#111"/><rect x="34.5" y="0.5" width="6" height="6" rx="1.4" fill="none" stroke="#111" stroke-width="1"/><rect x="36" y="2" width="3" height="3" rx="0.7" fill="#111"/><rect x="0.5" y="34.5" width="6" height="6" rx="1.4" fill="none" stroke="#111" stroke-width="1"/><rect x="2" y="36" width="3" height="3" rx="0.7" fill="#111"/><g fill="#111"><circle cx="8.5" cy="0.5" r="0.44"/><circle cx="9.5" cy="0.5" r="0.44"/><circle cx="11.5" cy="0.5" r="0.44"/><circle cx="12.5" cy="0.5" r="0.44"/><circle cx="13.5" cy="0.5" r="0.44"/><circle cx="16.5" cy="0.5" r="0.44"/><circle cx="17.5" cy="0.5" r="0.44"/><circle cx="20.5" cy="0.5" r="0.44"/><circle cx="22.5" cy="0.5" r="0.44"/><circle cx="25.5" cy="0.5" r="0.44"/><circle cx="26.5" cy="0.5" r="0.44"/><circle cx="28.5" cy="0.5" r="0.44"/><circle cx="31.5" cy="0.5" r="0.44"/><circle cx="8.5" cy="1.5" r="0.44"/><circle cx="9.5" cy="1.5" r="0.44"/><circle cx="11.5" cy="1.5" r="0.44"/><circle cx="14.5" cy="1.5" r="0.44"/><circle cx="16.5" cy="1.5" r="0.44"/><circle cx="17.5" cy="1.5" r="0.44"/><circle cx="19.5" cy="1.5" r="0.44"/><circle cx="20.5" cy="1.5" r="0.44"/><circle cx="23.5" cy="1.5" r="0.44"/><circle cx="25.5" cy="1.5" r="0.44"/><circle cx="26.5" cy="1.5" r="0.44"/><circle cx="27.5" cy="1.5" r="0.44"/><circle cx="28.5" cy="1.5" r="0.44"/><circle cx="30.5" cy="1.5" r="0.44"/><circle cx="8.5" cy="2.5" r="0.44"/><circle cx="10.5" cy="2.5" r="0.44"/><circle cx="12.5" cy="2.5" r="0.44"/><circle cx="13.5" cy="2.5" r="0.44"/><circle cx="14.5" cy="2.5" r="0.44"/><circle cx="15.5" cy="2.5" r="0.44"/><circle cx="20.5" cy="2.5" r="0.44"/><circle cx="22.5" cy="2.5" r="0.44"/><circle cx="24.5" cy="2.5" r="0.44"/><circle cx="25.5" cy="2.5" r="0.44"/><circle cx="28.5" cy="2.5" r="0.44"/><circle cx="31.5" cy="2.5" r="0.44"/><circle cx="10.5" cy="3.5" r="0.44"/><circle cx="14.5" cy="3.5" r="0.44"/><circle cx="15.5" cy="3.5" r="0.44"/><circle cx="16.5" cy="3.5" r="0.44"/><circle cx="20.5" cy="3.5" r="0.44"/><circle cx="22.5" cy="3.5" r="0.44"/><circle cx="23.5" cy="3.5" r="0.44"/><circle cx="24.5" cy="3.5" r="0.44"/><circle cx="26.5" cy="3.5" r="0.44"/><circle cx="27.5" cy="3.5" r="0.44"/><circle cx="30.5" cy="3.5" r="0.44"/><circle cx="32.5" cy="3.5" r="0.44"/><circle cx="9.5" cy="4.5" r="0.44"/><circle cx="13.5" cy="4.5" r="0.44"/><circle cx="15.5" cy="4.5" r="0.44"/><circle cx="16.5" cy="4.5" r="0.44"/><circle cx="17.5" cy="4.5" r="0.44"/><circle cx="18.5" cy="4.5" r="0.44"/><circle cx="19.5" cy="4.5" r="0.44"/><circle cx="20.5" cy="4.5" r="0.44"/><circle cx="21.5" cy="4.5" r="0.44"/><circle cx="22.5" cy="4.5" r="0.44"/><circle cx="23.5" cy="4.5" r="0.44"/><circle cx="24.5" cy="4.5" r="0.44"/><circle cx="28.5" cy="4.5" r="0.44"/><circle cx="31.5" cy="4.5" r="0.44"/><circle cx="32.5" cy="4.5" r="0.44"/><circle cx="8.5" cy="5.5" r="0.44"/><circle cx="13.5" cy="5.5" r="0.44"/><circle cx="17.5" cy="5.5" r="0.44"/><circle cx="18.5" cy="5.5" r="0.44"/><circle cx="21.5" cy="5.5" r="0.44"/><circle cx="22.5" cy="5.5" r="0.44"/><circle cx="25.5" cy="5.5" r="0.44"/><circle cx="27.5" cy="5.5" r="0.44"/><circle cx="29.5" cy="5.5" r="0.44"/><circle cx="30.5" cy="5.5" r="0.44"/><circle cx="32.5" cy="5.5" r="0.44"/><circle cx="8.5" cy="6.5" r="0.44"/><circle cx="10.5" cy="6.5" r="0.44"/><circle cx="12.5" cy="6.5" r="0.44"/><circle cx="14.5" cy="6.5" r="0.44"/><circle cx="16.5" cy="6.5" r="0.44"/><circle cx="18.5" cy="6.5" r="0.44"/><circle cx="20.5" cy="6.5" r="0.44"/><circle cx="22.5" cy="6.5" r="0.44"/><circle cx="24.5" cy="6.5" r="0.44"/><circle cx="26.5" cy="6.5" r="0.44"/><circle cx="28.5" cy="6.5" r="0.44"/><circle cx="30.5" cy="6.5" r="0.44"/><circle cx="32.5" cy="6.5" r="0.44"/><circle cx="8.5" cy="7.5" r="0.44"/><circle cx="9.5" cy="7.5" r="0.44"/><circle cx="10.5" cy="7.5" r="0.44"/><circle cx="14.5" cy="7.5" r="0.44"/><circle cx="15.5" cy="7.5" r="0.44"/><circle cx="20.5" cy="7.5" r="0.44"/><circle cx="22.5" cy="7.5" r="0.44"/><circle cx="23.5" cy="7.5" r="0.44"/><circle cx="26.5" cy="7.5" r="0.44"/><circle cx="32.5" cy="7.5" r="0.44"/><circle cx="2.5" cy="8.5" r="0.44"/><circle cx="3.5" cy="8.5" r="0.44"/><circle cx="4.5" cy="8.5" r="0.44"/><circle cx="6.5" cy="8.5" r="0.44"/><circle cx="8.5" cy="8.5" r="0.44"/><circle cx="11.5" cy="8.5" r="0.44"/><circle cx="14.5" cy="8.5" r="0.44"/><circle cx="16.5" cy="8.5" r="0.44"/><circle cx="21.5" cy="8.5" r="0.44"/><circle cx="24.5" cy="8.5" r="0.44"/><circle cx="26.5" cy="8.5" r="0.44"/><circle cx="29.5" cy="8.5" r="0.44"/><circle cx="32.5" cy="8.5" r="0.44"/><circle cx="33.5" cy="8.5" r="0.44"/><circle cx="34.5" cy="8.5" r="0.44"/><circle cx="35.5" cy="8.5" r="0.44"/><circle cx="38.5" cy="8.5" r="0.44"/><circle cx="39.5" cy="8.5" r="0.44"/><circle cx="40.5" cy="8.5" r="0.44"/><circle cx="0.5" cy="9.5" r="0.44"/><circle cx="1.5" cy="9.5" r="0.44"/><circle cx="2.5" cy="9.5" r="0.44"/><circle cx="3.5" cy="9.5" r="0.44"/><circle cx="4.5" cy="9.5" r="0.44"/><circle cx="5.5" cy="9.5" r="0.44"/><circle cx="10.5" cy="9.5" r="0.44"/><circle cx="12.5" cy="9.5" r="0.44"/><circle cx="14.5" cy="9.5" r="0.44"/><circle cx="16.5" cy="9.5" r="0.44"/><circle cx="17.5" cy="9.5" r="0.44"/><circle cx="18.5" cy="9.5" r="0.44"/><circle cx="21.5" cy="9.5" r="0.44"/><circle cx="22.5" cy="9.5" r="0.44"/><circle cx="24.5" cy="9.5" r="0.44"/><circle cx="25.5" cy="9.5" r="0.44"/><circle cx="28.5" cy="9.5" r="0.44"/><circle cx="31.5" cy="9.5" r="0.44"/><circle cx="32.5" cy="9.5" r="0.44"/><circle cx="33.5" cy="9.5" r="0.44"/><circle cx="34.5" cy="9.5" r="0.44"/><circle cx="35.5" cy="9.5" r="0.44"/><circle cx="36.5" cy="9.5" r="0.44"/><circle cx="38.5" cy="9.5" r="0.44"/><circle cx="39.5" cy="9.5" r="0.44"/><circle cx="40.5" cy="9.5" r="0.44"/><circle cx="1.5" cy="10.5" r="0.44"/><circle cx="5.5" cy="10.5" r="0.44"/><circle cx="6.5" cy="10.5" r="0.44"/><circle cx="7.5" cy="10.5" r="0.44"/><circle cx="12.5" cy="10.5" r="0.44"/><circle cx="13.5" cy="10.5" r="0.44"/><circle cx="14.5" cy="10.5" r="0.44"/><circle cx="16.5" cy="10.5" r="0.44"/><circle cx="17.5" cy="10.5" r="0.44"/><circle cx="18.5" cy="10.5" r="0.44"/><circle cx="20.5" cy="10.5" r="0.44"/><circle cx="21.5" cy="10.5" r="0.44"/><circle cx="23.5" cy="10.5" r="0.44"/><circle cx="24.5" cy="10.5" r="0.44"/><circle cx="25.5" cy="10.5" r="0.44"/><circle cx="26.5" cy="10.5" r="0.44"/><circle cx="27.5" cy="10.5" r="0.44"/><circle cx="29.5" cy="10.5" r="0.44"/><circle cx="30.5" cy="10.5" r="0.44"/><circle cx="32.5" cy="10.5" r="0.44"/><circle cx="33.5" cy="10.5" r="0.44"/><circle cx="35.5" cy="10.5" r="0.44"/><circle cx="36.5" cy="10.5" r="0.44"/><circle cx="5.5" cy="11.5" r="0.44"/><circle cx="7.5" cy="11.5" r="0.44"/><circle cx="10.5" cy="11.5" r="0.44"/><circle cx="13.5" cy="11.5" r="0.44"/><circle cx="14.5" cy="11.5" r="0.44"/><circle cx="15.5" cy="11.5" r="0.44"/><circle cx="19.5" cy="11.5" r="0.44"/><circle cx="20.5" cy="11.5" r="0.44"/><circle cx="23.5" cy="11.5" r="0.44"/><circle cx="25.5" cy="11.5" r="0.44"/><circle cx="26.5" cy="11.5" r="0.44"/><circle cx="27.5" cy="11.5" r="0.44"/><circle cx="31.5" cy="11.5" r="0.44"/><circle cx="32.5" cy="11.5" r="0.44"/><circle cx="36.5" cy="11.5" r="0.44"/><circle cx="37.5" cy="11.5" r="0.44"/><circle cx="40.5" cy="11.5" r="0.44"/><circle cx="3.5" cy="12.5" r="0.44"/><circle cx="4.5" cy="12.5" r="0.44"/><circle cx="5.5" cy="12.5" r="0.44"/><circle cx="6.5" cy="12.5" r="0.44"/><circle cx="9.5" cy="12.5" r="0.44"/><circle cx="10.5" cy="12.5" r="0.44"/><circle cx="11.5" cy="12.5" r="0.44"/><circle cx="14.5" cy="12.5" r="0.44"/><circle cx="15.5" cy="12.5" r="0.44"/><circle cx="16.5" cy="12.5" r="0.44"/><circle cx="19.5" cy="12.5" r="0.44"/><circle cx="20.5" cy="12.5" r="0.44"/><circle cx="21.5" cy="12.5" r="0.44"/><circle cx="24.5" cy="12.5" r="0.44"/><circle cx="25.5" cy="12.5" r="0.44"/><circle cx="27.5" cy="12.5" r="0.44"/><circle cx="28.5" cy="12.5" r="0.44"/><circle cx="29.5" cy="12.5" r="0.44"/><circle cx="31.5" cy="12.5" r="0.44"/><circle cx="33.5" cy="12.5" r="0.44"/><circle cx="35.5" cy="12.5" r="0.44"/><circle cx="37.5" cy="12.5" r="0.44"/><circle cx="38.5" cy="12.5" r="0.44"/><circle cx="40.5" cy="12.5" r="0.44"/><circle cx="0.5" cy="13.5" r="0.44"/><circle cx="1.5" cy="13.5" r="0.44"/><circle cx="3.5" cy="13.5" r="0.44"/><circle cx="4.5" cy="13.5" r="0.44"/><circle cx="5.5" cy="13.5" r="0.44"/><circle cx="9.5" cy="13.5" r="0.44"/><circle cx="10.5" cy="13.5" r="0.44"/><circle cx="11.5" cy="13.5" r="0.44"/><circle cx="12.5" cy="13.5" r="0.44"/><circle cx="14.5" cy="13.5" r="0.44"/><circle cx="15.5" cy="13.5" r="0.44"/><circle cx="18.5" cy="13.5" r="0.44"/><circle cx="25.5" cy="13.5" r="0.44"/><circle cx="26.5" cy="13.5" r="0.44"/><circle cx="27.5" cy="13.5" r="0.44"/><circle cx="30.5" cy="13.5" r="0.44"/><circle cx="32.5" cy="13.5" r="0.44"/><circle cx="35.5" cy="13.5" r="0.44"/><circle cx="36.5" cy="13.5" r="0.44"/><circle cx="37.5" cy="13.5" r="0.44"/><circle cx="39.5" cy="13.5" r="0.44"/><circle cx="40.5" cy="13.5" r="0.44"/><circle cx="3.5" cy="14.5" r="0.44"/><circle cx="4.5" cy="14.5" r="0.44"/><circle cx="5.5" cy="14.5" r="0.44"/><circle cx="6.5" cy="14.5" r="0.44"/><circle cx="7.5" cy="14.5" r="0.44"/><circle cx="8.5" cy="14.5" r="0.44"/><circle cx="9.5" cy="14.5" r="0.44"/><circle cx="12.5" cy="14.5" r="0.44"/><circle cx="13.5" cy="14.5" r="0.44"/><circle cx="16.5" cy="14.5" r="0.44"/><circle cx="17.5" cy="14.5" r="0.44"/><circle cx="19.5" cy="14.5" r="0.44"/><circle cx="27.5" cy="14.5" r="0.44"/><circle cx="28.5" cy="14.5" r="0.44"/><circle cx="30.5" cy="14.5" r="0.44"/><circle cx="31.5" cy="14.5" r="0.44"/><circle cx="33.5" cy="14.5" r="0.44"/><circle cx="35.5" cy="14.5" r="0.44"/><circle cx="0.5" cy="15.5" r="0.44"/><circle cx="2.5" cy="15.5" r="0.44"/><circle cx="3.5" cy="15.5" r="0.44"/><circle cx="4.5" cy="15.5" r="0.44"/><circle cx="7.5" cy="15.5" r="0.44"/><circle cx="8.5" cy="15.5" r="0.44"/><circle cx="9.5" cy="15.5" r="0.44"/><circle cx="10.5" cy="15.5" r="0.44"/><circle cx="12.5" cy="15.5" r="0.44"/><circle cx="13.5" cy="15.5" r="0.44"/><circle cx="14.5" cy="15.5" r="0.44"/><circle cx="26.5" cy="15.5" r="0.44"/><circle cx="27.5" cy="15.5" r="0.44"/><circle cx="30.5" cy="15.5" r="0.44"/><circle cx="31.5" cy="15.5" r="0.44"/><circle cx="32.5" cy="15.5" r="0.44"/><circle cx="34.5" cy="15.5" r="0.44"/><circle cx="37.5" cy="15.5" r="0.44"/><circle cx="0.5" cy="16.5" r="0.44"/><circle cx="1.5" cy="16.5" r="0.44"/><circle cx="5.5" cy="16.5" r="0.44"/><circle cx="6.5" cy="16.5" r="0.44"/><circle cx="7.5" cy="16.5" r="0.44"/><circle cx="8.5" cy="16.5" r="0.44"/><circle cx="9.5" cy="16.5" r="0.44"/><circle cx="14.5" cy="16.5" r="0.44"/><circle cx="27.5" cy="16.5" r="0.44"/><circle cx="29.5" cy="16.5" r="0.44"/><circle cx="30.5" cy="16.5" r="0.44"/><circle cx="31.5" cy="16.5" r="0.44"/><circle cx="32.5" cy="16.5" r="0.44"/><circle cx="33.5" cy="16.5" r="0.44"/><circle cx="35.5" cy="16.5" r="0.44"/><circle cx="38.5" cy="16.5" r="0.44"/><circle cx="2.5" cy="17.5" r="0.44"/><circle cx="3.5" cy="17.5" r="0.44"/><circle cx="7.5" cy="17.5" r="0.44"/><circle cx="11.5" cy="17.5" r="0.44"/><circle cx="12.5" cy="17.5" r="0.44"/><circle cx="13.5" cy="17.5" r="0.44"/><circle cx="14.5" cy="17.5" r="0.44"/><circle cx="26.5" cy="17.5" r="0.44"/><circle cx="28.5" cy="17.5" r="0.44"/><circle cx="29.5" cy="17.5" r="0.44"/><circle cx="31.5" cy="17.5" r="0.44"/><circle cx="34.5" cy="17.5" r="0.44"/><circle cx="35.5" cy="17.5" r="0.44"/><circle cx="36.5" cy="17.5" r="0.44"/><circle cx="37.5" cy="17.5" r="0.44"/><circle cx="38.5" cy="17.5" r="0.44"/><circle cx="40.5" cy="17.5" r="0.44"/><circle cx="0.5" cy="18.5" r="0.44"/><circle cx="1.5" cy="18.5" r="0.44"/><circle cx="2.5" cy="18.5" r="0.44"/><circle cx="3.5" cy="18.5" r="0.44"/><circle cx="5.5" cy="18.5" r="0.44"/><circle cx="6.5" cy="18.5" r="0.44"/><circle cx="7.5" cy="18.5" r="0.44"/><circle cx="8.5" cy="18.5" r="0.44"/><circle cx="9.5" cy="18.5" r="0.44"/><circle cx="10.5" cy="18.5" r="0.44"/><circle cx="13.5" cy="18.5" r="0.44"/><circle cx="14.5" cy="18.5" r="0.44"/><circle cx="27.5" cy="18.5" r="0.44"/><circle cx="28.5" cy="18.5" r="0.44"/><circle cx="29.5" cy="18.5" r="0.44"/><circle cx="32.5" cy="18.5" r="0.44"/><circle cx="33.5" cy="18.5" r="0.44"/><circle cx="36.5" cy="18.5" r="0.44"/><circle cx="38.5" cy="18.5" r="0.44"/><circle cx="0.5" cy="19.5" r="0.44"/><circle cx="2.5" cy="19.5" r="0.44"/><circle cx="3.5" cy="19.5" r="0.44"/><circle cx="9.5" cy="19.5" r="0.44"/><circle cx="10.5" cy="19.5" r="0.44"/><circle cx="11.5" cy="19.5" r="0.44"/><circle cx="14.5" cy="19.5" r="0.44"/><circle cx="28.5" cy="19.5" r="0.44"/><circle cx="29.5" cy="19.5" r="0.44"/><circle cx="30.5" cy="19.5" r="0.44"/><circle cx="32.5" cy="19.5" r="0.44"/><circle cx="34.5" cy="19.5" r="0.44"/><circle cx="36.5" cy="19.5" r="0.44"/><circle cx="40.5" cy="19.5" r="0.44"/><circle cx="0.5" cy="20.5" r="0.44"/><circle cx="3.5" cy="20.5" r="0.44"/><circle cx="4.5" cy="20.5" r="0.44"/><circle cx="5.5" cy="20.5" r="0.44"/><circle cx="6.5" cy="20.5" r="0.44"/><circle cx="7.5" cy="20.5" r="0.44"/><circle cx="8.5" cy="20.5" r="0.44"/><circle cx="11.5" cy="20.5" r="0.44"/><circle cx="12.5" cy="20.5" r="0.44"/><circle cx="26.5" cy="20.5" r="0.44"/><circle cx="28.5" cy="20.5" r="0.44"/><circle cx="31.5" cy="20.5" r="0.44"/><circle cx="32.5" cy="20.5" r="0.44"/><circle cx="33.5" cy="20.5" r="0.44"/><circle cx="36.5" cy="20.5" r="0.44"/><circle cx="38.5" cy="20.5" r="0.44"/><circle cx="40.5" cy="20.5" r="0.44"/><circle cx="0.5" cy="21.5" r="0.44"/><circle cx="3.5" cy="21.5" r="0.44"/><circle cx="4.5" cy="21.5" r="0.44"/><circle cx="7.5" cy="21.5" r="0.44"/><circle cx="14.5" cy="21.5" r="0.44"/><circle cx="28.5" cy="21.5" r="0.44"/><circle cx="30.5" cy="21.5" r="0.44"/><circle cx="31.5" cy="21.5" r="0.44"/><circle cx="32.5" cy="21.5" r="0.44"/><circle cx="33.5" cy="21.5" r="0.44"/><circle cx="34.5" cy="21.5" r="0.44"/><circle cx="35.5" cy="21.5" r="0.44"/><circle cx="38.5" cy="21.5" r="0.44"/><circle cx="39.5" cy="21.5" r="0.44"/><circle cx="40.5" cy="21.5" r="0.44"/><circle cx="1.5" cy="22.5" r="0.44"/><circle cx="2.5" cy="22.5" r="0.44"/><circle cx="4.5" cy="22.5" r="0.44"/><circle cx="6.5" cy="22.5" r="0.44"/><circle cx="8.5" cy="22.5" r="0.44"/><circle cx="10.5" cy="22.5" r="0.44"/><circle cx="11.5" cy="22.5" r="0.44"/><circle cx="26.5" cy="22.5" r="0.44"/><circle cx="27.5" cy="22.5" r="0.44"/><circle cx="32.5" cy="22.5" r="0.44"/><circle cx="33.5" cy="22.5" r="0.44"/><circle cx="34.5" cy="22.5" r="0.44"/><circle cx="37.5" cy="22.5" r="0.44"/><circle cx="38.5" cy="22.5" r="0.44"/><circle cx="1.5" cy="23.5" r="0.44"/><circle cx="3.5" cy="23.5" r="0.44"/><circle cx="7.5" cy="23.5" r="0.44"/><circle cx="9.5" cy="23.5" r="0.44"/><circle cx="13.5" cy="23.5" r="0.44"/><circle cx="14.5" cy="23.5" r="0.44"/><circle cx="28.5" cy="23.5" r="0.44"/><circle cx="30.5" cy="23.5" r="0.44"/><circle cx="32.5" cy="23.5" r="0.44"/><circle cx="35.5" cy="23.5" r="0.44"/><circle cx="39.5" cy="23.5" r="0.44"/><circle cx="40.5" cy="23.5" r="0.44"/><circle cx="3.5" cy="24.5" r="0.44"/><circle cx="6.5" cy="24.5" r="0.44"/><circle cx="7.5" cy="24.5" r="0.44"/><circle cx="9.5" cy="24.5" r="0.44"/><circle cx="11.5" cy="24.5" r="0.44"/><circle cx="12.5" cy="24.5" r="0.44"/><circle cx="13.5" cy="24.5" r="0.44"/><circle cx="28.5" cy="24.5" r="0.44"/><circle cx="29.5" cy="24.5" r="0.44"/><circle cx="31.5" cy="24.5" r="0.44"/><circle cx="40.5" cy="24.5" r="0.44"/><circle cx="0.5" cy="25.5" r="0.44"/><circle cx="5.5" cy="25.5" r="0.44"/><circle cx="7.5" cy="25.5" r="0.44"/><circle cx="9.5" cy="25.5" r="0.44"/><circle cx="12.5" cy="25.5" r="0.44"/><circle cx="26.5" cy="25.5" r="0.44"/><circle cx="28.5" cy="25.5" r="0.44"/><circle cx="29.5" cy="25.5" r="0.44"/><circle cx="31.5" cy="25.5" r="0.44"/><circle cx="33.5" cy="25.5" r="0.44"/><circle cx="34.5" cy="25.5" r="0.44"/><circle cx="35.5" cy="25.5" r="0.44"/><circle cx="36.5" cy="25.5" r="0.44"/><circle cx="37.5" cy="25.5" r="0.44"/><circle cx="39.5" cy="25.5" r="0.44"/><circle cx="40.5" cy="25.5" r="0.44"/><circle cx="1.5" cy="26.5" r="0.44"/><circle cx="2.5" cy="26.5" r="0.44"/><circle cx="6.5" cy="26.5" r="0.44"/><circle cx="7.5" cy="26.5" r="0.44"/><circle cx="8.5" cy="26.5" r="0.44"/><circle cx="10.5" cy="26.5" r="0.44"/><circle cx="11.5" cy="26.5" r="0.44"/><circle cx="12.5" cy="26.5" r="0.44"/><circle cx="17.5" cy="26.5" r="0.44"/><circle cx="19.5" cy="26.5" r="0.44"/><circle cx="22.5" cy="26.5" r="0.44"/><circle cx="23.5" cy="26.5" r="0.44"/><circle cx="27.5" cy="26.5" r="0.44"/><circle cx="30.5" cy="26.5" r="0.44"/><circle cx="32.5" cy="26.5" r="0.44"/><circle cx="34.5" cy="26.5" r="0.44"/><circle cx="35.5" cy="26.5" r="0.44"/><circle cx="36.5" cy="26.5" r="0.44"/><circle cx="1.5" cy="27.5" r="0.44"/><circle cx="8.5" cy="27.5" r="0.44"/><circle cx="9.5" cy="27.5" r="0.44"/><circle cx="10.5" cy="27.5" r="0.44"/><circle cx="12.5" cy="27.5" r="0.44"/><circle cx="13.5" cy="27.5" r="0.44"/><circle cx="15.5" cy="27.5" r="0.44"/><circle cx="16.5" cy="27.5" r="0.44"/><circle cx="19.5" cy="27.5" r="0.44"/><circle cx="20.5" cy="27.5" r="0.44"/><circle cx="21.5" cy="27.5" r="0.44"/><circle cx="28.5" cy="27.5" r="0.44"/><circle cx="30.5" cy="27.5" r="0.44"/><circle cx="31.5" cy="27.5" r="0.44"/><circle cx="32.5" cy="27.5" r="0.44"/><circle cx="33.5" cy="27.5" r="0.44"/><circle cx="34.5" cy="27.5" r="0.44"/><circle cx="36.5" cy="27.5" r="0.44"/><circle cx="37.5" cy="27.5" r="0.44"/><circle cx="39.5" cy="27.5" r="0.44"/><circle cx="40.5" cy="27.5" r="0.44"/><circle cx="0.5" cy="28.5" r="0.44"/><circle cx="6.5" cy="28.5" r="0.44"/><circle cx="8.5" cy="28.5" r="0.44"/><circle cx="10.5" cy="28.5" r="0.44"/><circle cx="11.5" cy="28.5" r="0.44"/><circle cx="13.5" cy="28.5" r="0.44"/><circle cx="14.5" cy="28.5" r="0.44"/><circle cx="18.5" cy="28.5" r="0.44"/><circle cx="19.5" cy="28.5" r="0.44"/><circle cx="22.5" cy="28.5" r="0.44"/><circle cx="23.5" cy="28.5" r="0.44"/><circle cx="24.5" cy="28.5" r="0.44"/><circle cx="25.5" cy="28.5" r="0.44"/><circle cx="26.5" cy="28.5" r="0.44"/><circle cx="29.5" cy="28.5" r="0.44"/><circle cx="31.5" cy="28.5" r="0.44"/><circle cx="32.5" cy="28.5" r="0.44"/><circle cx="34.5" cy="28.5" r="0.44"/><circle cx="37.5" cy="28.5" r="0.44"/><circle cx="38.5" cy="28.5" r="0.44"/><circle cx="39.5" cy="28.5" r="0.44"/><circle cx="0.5" cy="29.5" r="0.44"/><circle cx="2.5" cy="29.5" r="0.44"/><circle cx="4.5" cy="29.5" r="0.44"/><circle cx="7.5" cy="29.5" r="0.44"/><circle cx="10.5" cy="29.5" r="0.44"/><circle cx="15.5" cy="29.5" r="0.44"/><circle cx="17.5" cy="29.5" r="0.44"/><circle cx="19.5" cy="29.5" r="0.44"/><circle cx="20.5" cy="29.5" r="0.44"/><circle cx="21.5" cy="29.5" r="0.44"/><circle cx="22.5" cy="29.5" r="0.44"/><circle cx="23.5" cy="29.5" r="0.44"/><circle cx="24.5" cy="29.5" r="0.44"/><circle cx="25.5" cy="29.5" r="0.44"/><circle cx="27.5" cy="29.5" r="0.44"/><circle cx="28.5" cy="29.5" r="0.44"/><circle cx="30.5" cy="29.5" r="0.44"/><circle cx="33.5" cy="29.5" r="0.44"/><circle cx="35.5" cy="29.5" r="0.44"/><circle cx="36.5" cy="29.5" r="0.44"/><circle cx="39.5" cy="29.5" r="0.44"/><circle cx="40.5" cy="29.5" r="0.44"/><circle cx="0.5" cy="30.5" r="0.44"/><circle cx="2.5" cy="30.5" r="0.44"/><circle cx="4.5" cy="30.5" r="0.44"/><circle cx="6.5" cy="30.5" r="0.44"/><circle cx="15.5" cy="30.5" r="0.44"/><circle cx="17.5" cy="30.5" r="0.44"/><circle cx="20.5" cy="30.5" r="0.44"/><circle cx="24.5" cy="30.5" r="0.44"/><circle cx="29.5" cy="30.5" r="0.44"/><circle cx="30.5" cy="30.5" r="0.44"/><circle cx="32.5" cy="30.5" r="0.44"/><circle cx="33.5" cy="30.5" r="0.44"/><circle cx="34.5" cy="30.5" r="0.44"/><circle cx="36.5" cy="30.5" r="0.44"/><circle cx="37.5" cy="30.5" r="0.44"/><circle cx="0.5" cy="31.5" r="0.44"/><circle cx="2.5" cy="31.5" r="0.44"/><circle cx="9.5" cy="31.5" r="0.44"/><circle cx="10.5" cy="31.5" r="0.44"/><circle cx="11.5" cy="31.5" r="0.44"/><circle cx="12.5" cy="31.5" r="0.44"/><circle cx="14.5" cy="31.5" r="0.44"/><circle cx="15.5" cy="31.5" r="0.44"/><circle cx="16.5" cy="31.5" r="0.44"/><circle cx="19.5" cy="31.5" r="0.44"/><circle cx="21.5" cy="31.5" r="0.44"/><circle cx="26.5" cy="31.5" r="0.44"/><circle cx="28.5" cy="31.5" r="0.44"/><circle cx="30.5" cy="31.5" r="0.44"/><circle cx="33.5" cy="31.5" r="0.44"/><circle cx="34.5" cy="31.5" r="0.44"/><circle cx="35.5" cy="31.5" r="0.44"/><circle cx="37.5" cy="31.5" r="0.44"/><circle cx="39.5" cy="31.5" r="0.44"/><circle cx="0.5" cy="32.5" r="0.44"/><circle cx="2.5" cy="32.5" r="0.44"/><circle cx="3.5" cy="32.5" r="0.44"/><circle cx="6.5" cy="32.5" r="0.44"/><circle cx="7.5" cy="32.5" r="0.44"/><circle cx="8.5" cy="32.5" r="0.44"/><circle cx="9.5" cy="32.5" r="0.44"/><circle cx="10.5" cy="32.5" r="0.44"/><circle cx="12.5" cy="32.5" r="0.44"/><circle cx="13.5" cy="32.5" r="0.44"/><circle cx="19.5" cy="32.5" r="0.44"/><circle cx="20.5" cy="32.5" r="0.44"/><circle cx="23.5" cy="32.5" r="0.44"/><circle cx="24.5" cy="32.5" r="0.44"/><circle cx="26.5" cy="32.5" r="0.44"/><circle cx="29.5" cy="32.5" r="0.44"/><circle cx="30.5" cy="32.5" r="0.44"/><circle cx="32.5" cy="32.5" r="0.44"/><circle cx="33.5" cy="32.5" r="0.44"/><circle cx="34.5" cy="32.5" r="0.44"/><circle cx="35.5" cy="32.5" r="0.44"/><circle cx="36.5" cy="32.5" r="0.44"/><circle cx="38.5" cy="32.5" r="0.44"/><circle cx="39.5" cy="32.5" r="0.44"/><circle cx="40.5" cy="32.5" r="0.44"/><circle cx="8.5" cy="33.5" r="0.44"/><circle cx="10.5" cy="33.5" r="0.44"/><circle cx="11.5" cy="33.5" r="0.44"/><circle cx="12.5" cy="33.5" r="0.44"/><circle cx="13.5" cy="33.5" r="0.44"/><circle cx="14.5" cy="33.5" r="0.44"/><circle cx="15.5" cy="33.5" r="0.44"/><circle cx="16.5" cy="33.5" r="0.44"/><circle cx="18.5" cy="33.5" r="0.44"/><circle cx="23.5" cy="33.5" r="0.44"/><circle cx="24.5" cy="33.5" r="0.44"/><circle cx="25.5" cy="33.5" r="0.44"/><circle cx="26.5" cy="33.5" r="0.44"/><circle cx="32.5" cy="33.5" r="0.44"/><circle cx="36.5" cy="33.5" r="0.44"/><circle cx="37.5" cy="33.5" r="0.44"/><circle cx="38.5" cy="33.5" r="0.44"/><circle cx="39.5" cy="33.5" r="0.44"/><circle cx="40.5" cy="33.5" r="0.44"/><circle cx="10.5" cy="34.5" r="0.44"/><circle cx="11.5" cy="34.5" r="0.44"/><circle cx="12.5" cy="34.5" r="0.44"/><circle cx="13.5" cy="34.5" r="0.44"/><circle cx="19.5" cy="34.5" r="0.44"/><circle cx="20.5" cy="34.5" r="0.44"/><circle cx="24.5" cy="34.5" r="0.44"/><circle cx="26.5" cy="34.5" r="0.44"/><circle cx="27.5" cy="34.5" r="0.44"/><circle cx="30.5" cy="34.5" r="0.44"/><circle cx="31.5" cy="34.5" r="0.44"/><circle cx="32.5" cy="34.5" r="0.44"/><circle cx="34.5" cy="34.5" r="0.44"/><circle cx="36.5" cy="34.5" r="0.44"/><circle cx="37.5" cy="34.5" r="0.44"/><circle cx="39.5" cy="34.5" r="0.44"/><circle cx="10.5" cy="35.5" r="0.44"/><circle cx="12.5" cy="35.5" r="0.44"/><circle cx="17.5" cy="35.5" r="0.44"/><circle cx="20.5" cy="35.5" r="0.44"/><circle cx="21.5" cy="35.5" r="0.44"/><circle cx="22.5" cy="35.5" r="0.44"/><circle cx="23.5" cy="35.5" r="0.44"/><circle cx="25.5" cy="35.5" r="0.44"/><circle cx="28.5" cy="35.5" r="0.44"/><circle cx="32.5" cy="35.5" r="0.44"/><circle cx="36.5" cy="35.5" r="0.44"/><circle cx="37.5" cy="35.5" r="0.44"/><circle cx="8.5" cy="36.5" r="0.44"/><circle cx="9.5" cy="36.5" r="0.44"/><circle cx="12.5" cy="36.5" r="0.44"/><circle cx="14.5" cy="36.5" r="0.44"/><circle cx="15.5" cy="36.5" r="0.44"/><circle cx="18.5" cy="36.5" r="0.44"/><circle cx="19.5" cy="36.5" r="0.44"/><circle cx="21.5" cy="36.5" r="0.44"/><circle cx="23.5" cy="36.5" r="0.44"/><circle cx="26.5" cy="36.5" r="0.44"/><circle cx="27.5" cy="36.5" r="0.44"/><circle cx="30.5" cy="36.5" r="0.44"/><circle cx="32.5" cy="36.5" r="0.44"/><circle cx="33.5" cy="36.5" r="0.44"/><circle cx="34.5" cy="36.5" r="0.44"/><circle cx="35.5" cy="36.5" r="0.44"/><circle cx="36.5" cy="36.5" r="0.44"/><circle cx="38.5" cy="36.5" r="0.44"/><circle cx="40.5" cy="36.5" r="0.44"/><circle cx="8.5" cy="37.5" r="0.44"/><circle cx="13.5" cy="37.5" r="0.44"/><circle cx="15.5" cy="37.5" r="0.44"/><circle cx="16.5" cy="37.5" r="0.44"/><circle cx="21.5" cy="37.5" r="0.44"/><circle cx="22.5" cy="37.5" r="0.44"/><circle cx="23.5" cy="37.5" r="0.44"/><circle cx="25.5" cy="37.5" r="0.44"/><circle cx="28.5" cy="37.5" r="0.44"/><circle cx="32.5" cy="37.5" r="0.44"/><circle cx="33.5" cy="37.5" r="0.44"/><circle cx="35.5" cy="37.5" r="0.44"/><circle cx="39.5" cy="37.5" r="0.44"/><circle cx="40.5" cy="37.5" r="0.44"/><circle cx="8.5" cy="38.5" r="0.44"/><circle cx="11.5" cy="38.5" r="0.44"/><circle cx="15.5" cy="38.5" r="0.44"/><circle cx="16.5" cy="38.5" r="0.44"/><circle cx="17.5" cy="38.5" r="0.44"/><circle cx="20.5" cy="38.5" r="0.44"/><circle cx="24.5" cy="38.5" r="0.44"/><circle cx="25.5" cy="38.5" r="0.44"/><circle cx="27.5" cy="38.5" r="0.44"/><circle cx="28.5" cy="38.5" r="0.44"/><circle cx="29.5" cy="38.5" r="0.44"/><circle cx="31.5" cy="38.5" r="0.44"/><circle cx="33.5" cy="38.5" r="0.44"/><circle cx="34.5" cy="38.5" r="0.44"/><circle cx="35.5" cy="38.5" r="0.44"/><circle cx="36.5" cy="38.5" r="0.44"/><circle cx="39.5" cy="38.5" r="0.44"/><circle cx="11.5" cy="39.5" r="0.44"/><circle cx="14.5" cy="39.5" r="0.44"/><circle cx="16.5" cy="39.5" r="0.44"/><circle cx="18.5" cy="39.5" r="0.44"/><circle cx="21.5" cy="39.5" r="0.44"/><circle cx="22.5" cy="39.5" r="0.44"/><circle cx="27.5" cy="39.5" r="0.44"/><circle cx="28.5" cy="39.5" r="0.44"/><circle cx="30.5" cy="39.5" r="0.44"/><circle cx="32.5" cy="39.5" r="0.44"/><circle cx="34.5" cy="39.5" r="0.44"/><circle cx="36.5" cy="39.5" r="0.44"/><circle cx="39.5" cy="39.5" r="0.44"/><circle cx="9.5" cy="40.5" r="0.44"/><circle cx="12.5" cy="40.5" r="0.44"/><circle cx="18.5" cy="40.5" r="0.44"/><circle cx="20.5" cy="40.5" r="0.44"/><circle cx="22.5" cy="40.5" r="0.44"/><circle cx="27.5" cy="40.5" r="0.44"/><circle cx="29.5" cy="40.5" r="0.44"/><circle cx="30.5" cy="40.5" r="0.44"/><circle cx="31.5" cy="40.5" r="0.44"/><circle cx="34.5" cy="40.5" r="0.44"/><circle cx="35.5" cy="40.5" r="0.44"/><circle cx="36.5" cy="40.5" r="0.44"/></g><g transform="translate(16.2,16.2) scale(0.358)"><path fill="#111" fill-rule="evenodd" d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></g></svg>
+      <div class="qr-cap">Grok Bot 扫码直达</div>
+      <div class="qr-sub">stv.pm/talks/mushenzhen-aaif-2026/grok</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function syncTheme() {
+        try {
+          var p = window.parent && window.parent.document && window.parent.document.documentElement;
+          if (!p) return;
+          var isDark = p.classList.contains('dark');
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.classList.toggle('light', !isDark);
+        } catch (_) {}
+      }
+      syncTheme();
+      try {
+        var p = window.parent && window.parent.document && window.parent.document.documentElement;
+        if (p && typeof MutationObserver !== 'undefined') {
+          new MutationObserver(syncTheme).observe(p, { attributes: true, attributeFilter: ['class'] });
+        }
+      } catch (_) {}
+
+      var btn = document.getElementById('copyBtn');
+      var txt = document.getElementById('promptText').textContent;
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(markCopied, fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      });
+      function markCopied() {
+        btn.classList.remove('primary');
+        btn.classList.add('copied');
+        btn.textContent = '已复制，可粘贴给 Grok Bot';
+        setTimeout(function () {
+          btn.classList.remove('copied');
+          btn.classList.add('primary');
+          btn.textContent = '复制预填提示词';
+        }, 2200);
+      }
+      function fallbackCopy() {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); markCopied(); } catch (_) {}
+        ta.remove();
+      }
+    })();
+  </script>
+</body>
+</html>

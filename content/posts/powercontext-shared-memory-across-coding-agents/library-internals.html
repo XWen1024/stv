@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PowerContext 图书馆 7 步核心运转交互演示</title>
+  <link rel="stylesheet" href="/talks/mushenzhen-aaif-2026/v1796983998/css/stage.css" />
+  <link rel="stylesheet" href="/talks/mushenzhen-aaif-2026/v1796983998/css/scenes.css" />
+  <style>
+    @font-face {
+      font-family: "Kinghwa OldSong";
+      src: url("/talks/mushenzhen-aaif-2026/assets/fonts/kinghwa-oldsong.woff2") format("woff2");
+      font-display: swap;
+    }
+    :root {
+      --serif: "Kinghwa OldSong", "Noto Serif SC", "Songti SC", Georgia, serif;
+      --mono: "JetBrains Mono", "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0d0e12;
+      color: #f4f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    body {
+      width: 1712px;
+      padding: 24px;
+    }
+    body.sticky-mode {
+      width: 980px;
+      padding: 0;
+      overflow: hidden;
+    }
+    p { margin: 0; }
+    .stage-box {
+      position: relative;
+      width: 1664px;
+      height: 596px;
+    }
+    body.sticky-mode .stage-box {
+      width: 980px;
+      height: 700px;
+      overflow: hidden;
+    }
+    #internalsHost.stg-host {
+      position: relative;
+      width: 1664px;
+      height: 596px;
+      overflow: visible;
+    }
+    body.sticky-mode #internalsHost.stg-host {
+      position: absolute;
+      left: -632px;
+      top: 0;
+      width: 1664px;
+      height: 700px;
+    }
+    body.sticky-mode .ix-list,
+    body.sticky-mode .stage-controls {
+      display: none !important;
+    }
+    .ix-row {
+      cursor: pointer;
+      user-select: none;
+    }
+    .ix-row:hover:not(.on) {
+      background: rgba(255, 255, 255, 0.04);
+      color: #c8ccd6;
+    }
+    .stage-controls {
+      position: absolute;
+      top: 0;
+      right: 88px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ctrl-btn {
+      appearance: none;
+      height: 54px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(22, 24, 30, 0.88);
+      backdrop-filter: blur(8px);
+      color: #e9ecf4;
+      font: inherit;
+      font-size: 21px;
+      font-weight: 600;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .ctrl-btn.icon-only {
+      width: 54px;
+      padding: 0;
+    }
+    .ctrl-btn.next-btn {
+      padding: 0 22px;
+      background: #006dff;
+      border-color: #006dff;
+      color: #ffffff;
+    }
+    .ctrl-btn:hover {
+      background: #252936;
+      border-color: rgba(89, 160, 255, 0.6);
+      color: #ffffff;
+    }
+    .ctrl-btn.next-btn:hover {
+      background: #1a7cff;
+      border-color: #1a7cff;
+    }
+    .ctrl-btn.active {
+      border-color: #006dff;
+      color: #6ea8ff;
+    }
+    .ctrl-btn svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-box">
+    <div class="stage-controls">
+      <button type="button" class="ctrl-btn icon-only" id="autoBtn" aria-label="自动播放" title="自动播放">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M7.5 5.2v13.6L18.5 12z" />
+        </svg>
+      </button>
+      <button type="button" class="ctrl-btn next-btn" id="nextBtn">下一步 →</button>
+    </div>
+    <div id="internalsHost"></div>
+  </div>
+
+  <script>
+    // Align rAF timestamps with performance.now() so lazy-loaded iframes never get negative deltas.
+    (() => {
+      const nativeRaf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => nativeRaf(() => cb(performance.now()));
+    })();
+  </script>
+  <script type="module">
+    import { internals } from "/talks/mushenzhen-aaif-2026/v1796983998/js/scenes/internals.js";
+
+    const host = document.getElementById("internalsHost");
+    const nextBtn = document.getElementById("nextBtn");
+    const autoBtn = document.getElementById("autoBtn");
+    const stickyMode = new URLSearchParams(location.search).get("sticky") === "1";
+
+    if (stickyMode) {
+      document.body.classList.add("sticky-mode");
+    }
+
+    const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.5 5.2v13.6L18.5 12z"/></svg>';
+    const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>';
+
+    const ctl = internals(host);
+    const TOTAL = 7;
+    let autoTimer = null;
+
+    function currentStep() {
+      const rows = [...host.querySelectorAll(".ix-row")];
+      const idx = rows.findIndex((r) => r.classList.contains("on"));
+      return idx >= 0 ? idx + 1 : 0;
+    }
+
+    function goToStep(target) {
+      const clamped = Math.max(1, Math.min(TOTAL, target));
+      const cur = currentStep();
+      if (cur === clamped) return;
+      const diff = clamped - cur;
+      const dir = diff > 0 ? 1 : -1;
+      for (let i = 0; i < Math.abs(diff); i++) {
+        ctl.step(dir);
+      }
+    }
+
+    if (stickyMode) {
+      let pendingStep = 1;
+      let isVisible = false;
+
+      const applyStep = (stepNumber) => {
+        pendingStep = Math.max(1, Math.min(TOTAL, stepNumber));
+        if (isVisible || pendingStep > 1) {
+          goToStep(pendingStep);
+        }
+      };
+
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            isVisible = true;
+            goToStep(pendingStep);
+          }
+        }, { threshold: 0.1 });
+        io.observe(document.body);
+      } else {
+        isVisible = true;
+        goToStep(pendingStep);
+      }
+
+      window.addEventListener("message", (event) => {
+        const data = event.data;
+        if (!data || typeof data !== "object" || data.type !== "stv:sticky-step") return;
+        const parsed = Number(data.step);
+        const target = Number.isFinite(parsed) && parsed >= 1 && parsed <= TOTAL
+          ? Math.round(parsed)
+          : Number(data.index ?? 0) + 1;
+        applyStep(target);
+      });
+
+      if (window.parent !== window) {
+        window.parent.postMessage({ type: "stv:sticky-ready", version: 1 }, "*");
+      }
+    } else {
+      function stopAuto() {
+        if (autoTimer) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+        }
+        autoBtn.innerHTML = PLAY_SVG;
+        autoBtn.classList.remove("active");
+        autoBtn.setAttribute("aria-label", "自动播放");
+        autoBtn.setAttribute("title", "自动播放");
+      }
+
+      function toggleAuto() {
+        if (autoTimer) {
+          stopAuto();
+          return;
+        }
+        if (currentStep() >= TOTAL) {
+          goToStep(1);
+        }
+        autoBtn.innerHTML = PAUSE_SVG;
+        autoBtn.classList.add("active");
+        autoBtn.setAttribute("aria-label", "暂停播放");
+        autoBtn.setAttribute("title", "暂停播放");
+        autoTimer = setInterval(() => {
+          const cur = currentStep();
+          if (cur >= TOTAL) {
+            stopAuto();
+            return;
+          }
+          ctl.step(1);
+        }, 6500);
+      }
+
+      host.querySelectorAll(".ix-row").forEach((row, index) => {
+        row.addEventListener("click", () => {
+          stopAuto();
+          goToStep(index + 1);
+        });
+      });
+
+      nextBtn.addEventListener("click", () => {
+        stopAuto();
+        const cur = currentStep();
+        if (cur >= TOTAL) {
+          goToStep(1);
+        } else {
+          ctl.step(1);
+        }
+      });
+
+      autoBtn.addEventListener("click", toggleAuto);
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") {
+          stopAuto();
+          nextBtn.click();
+        } else if (e.key === "ArrowLeft") {
+          stopAuto();
+          ctl.step(-1);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
