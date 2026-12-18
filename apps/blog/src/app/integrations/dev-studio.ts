@@ -16,18 +16,16 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
-import {
-  compilePostExport,
-  createZipArchive,
-  type CompileContext,
-  type ExportOptions,
-  type GlossaryRecord,
-  type LinkPreviewRecord,
-  type LocalImageMeta,
-  type StudioPostCounts,
-  type StudioPostSummary,
-  type XPostRecord,
-  type ZipEntryInput,
+import type {
+  CompileContext,
+  ExportOptions,
+  GlossaryRecord,
+  LinkPreviewRecord,
+  LocalImageMeta,
+  StudioPostCounts,
+  StudioPostSummary,
+  XPostRecord,
+  ZipEntryInput,
 } from '../../entities/publish-export';
 import { readingMinutes } from '../../entities/post/model/post';
 import { site } from '../../shared/config/site';
@@ -418,6 +416,7 @@ export function devStudio(): AstroIntegration {
                 linkPreviews: loadLinkPreviews(linksDir),
                 xPosts: loadXPosts(xDir),
               };
+              const { compilePostExport } = await import('../../entities/publish-export');
               const compiled = await compilePostExport(parsed.body, context, payload.options ?? {});
               return sendJson(res, 200, compiled);
             }
@@ -714,6 +713,7 @@ export function devStudio(): AstroIntegration {
                 }
               }
 
+              const { createZipArchive } = await import('../../entities/publish-export');
               const zipBytes = createZipArchive(entries);
               res.statusCode = 200;
               res.setHeader('Content-Type', 'application/zip');
